@@ -2735,3 +2735,5 @@ main:has(.bot-compact) #pageActions button {
 .ingredient-import td.warn {font-weight:600;}
 .ingredient-import fieldset.group-picks label.inline {display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;}
 .ingredient-import fieldset.group-picks input[type=checkbox] {width:auto;margin:0;}
+.import-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;align-items:start;}
+.import-pair > section {margin-top:0;}

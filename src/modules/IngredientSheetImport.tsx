@@ -18,26 +18,9 @@ import {
 import { requirements, materialConfig } from '../domain/materials';
 import type { PlanningDatabase, PlanningWeek } from '../domain/types';
 import { uid } from '../domain/utils';
+import { loadUnitPrefs as loadUnits, saveUnitPrefs as saveUnits, UNIT_OPTIONS } from './unitPrefs';
 
 type Props = { db: PlanningDatabase; week: PlanningWeek; onSave: (w: PlanningWeek) => void };
-
-const UNIT_KEY = 'ttc-unleashed-unit-overrides';
-const loadUnits = (): Record<string, string> => {
-  try {
-    const v = JSON.parse(localStorage.getItem(UNIT_KEY) || '{}');
-    return v && typeof v === 'object' ? v : {};
-  } catch {
-    return {};
-  }
-};
-const saveUnits = (u: Record<string, string>) => {
-  try {
-    localStorage.setItem(UNIT_KEY, JSON.stringify(u));
-  } catch {
-    /* storage unavailable: overrides last for this session only */
-  }
-};
-const UNIT_OPTIONS = ['kg', 'g', 'L', 'mL', 'each'];
 
 /** Flags a "kg" material whose week total looks like it is really in grams. */
 const largeKg = (lines: { materialCode: string; quantity: number }[], code: string) =>

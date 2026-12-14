@@ -83,6 +83,8 @@ export interface SnapshotRecord {
   completenessStatus?: 'Unconfirmed' | 'Confirmed' | string;
   lines: SnapshotLine[];
   importedAt?: string;
+  /** Set when the count came from a file import, e.g. "Stock count import". */
+  importType?: string;
 }
 
 export interface ActualRecord {

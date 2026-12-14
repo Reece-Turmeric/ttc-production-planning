@@ -20,11 +20,57 @@ export function requirements(w:PlanningWeek,c:MaterialConfig){
  } return {rows,warnings:[...new Set(warnings)]};
 }
 export function suggestedTasks(w:PlanningWeek,c:MaterialConfig):PrepTask[]{return requirements(w,c).rows.flatMap(r=>{const m=c.materials.find(x=>x.code===r.code&&x.unit===r.unit);if(!m||!r.date)return [];return m.route.map((s,i)=>({id:`${r.source}:${r.code}:${s.activity}:${i}`,source:r.source,date:dateShift(r.date,-s.leadDays),code:r.code,activity:s.activity,quantity:r.quantity,unit:r.unit,actual:0,hours:s.rate? r.quantity/s.rate:null,notes:''}));});}
-export function balances(w:PlanningWeek,c:MaterialConfig){
+export interface BalanceDay { date:string; demand:number; incoming:number; expired:number; balance:number|null }
+export interface BalanceRow { code:string; unit:string; opening:number|null; countedAt:string|null; stockNote:string; notEligible:number; days:BalanceDay[]; undated:number }
+
+/** Latest stock count dated on or before the week's Monday. */
+export function openingSnapshot(w:Pick<PlanningWeek,'snapshots'|'mondayDate'>){return [...w.snapshots].filter(s=>s&&Array.isArray(s.lines)&&s.countedAt<=w.mondayDate).sort((a,b)=>b.countedAt.localeCompare(a.countedAt)||String(b.importedAt||'').localeCompare(String(a.importedAt||'')))[0]}
+
+/**
+ * Indicative daily balance per material and unit.
+ * Opening stock comes from the latest count on or before Monday. A confirmed
+ * (complete) count with no line for a material means none on site; an
+ * unconfirmed count, unknown eligibility or a count held in another unit gives
+ * Unknown. Stock is used soonest-expiry first; whatever is left of a batch is
+ * dropped the day after its expiry date. Deliveries are assumed additional to
+ * the count.
+ */
+export function balances(w:PlanningWeek,c:MaterialConfig):BalanceRow[]{
  const req=requirements(w,c).rows.map(r=>{const m=c.materials.find(x=>x.code===r.code&&x.unit===r.unit);return {...r,date:r.date?dateShift(r.date,-Math.max(0,...(m?.route.map(s=>s.leadDays)||[]))):''}});
- const days=Array.from({length:7},(_,i)=>dateShift(w.mondayDate,i));const snap=[...w.snapshots].filter(s=>s.countedAt<=w.mondayDate).sort((a,b)=>b.countedAt.localeCompare(a.countedAt))[0];const deliveries=w.deliveries||[];
- const keys=new Map<string,{code:string;unit:string}>();for(const x of [...req,...deliveries,...(snap?.lines||[]).map(x=>({code:x.materialCode,unit:x.unit}))])keys.set(JSON.stringify([x.code,x.unit]),x);
- return [...keys.values()].map(k=>{const match=(x:{code:string;unit:string})=>x.code===k.code&&x.unit===k.unit;const lines=snap?.lines.filter(x=>x.materialCode===k.code&&x.unit===k.unit)||[];const known=!!snap&&snap.countedAt===w.mondayDate&&snap.completenessStatus==='Confirmed'&&lines.length>0&&lines.every(x=>x.eligibility==='Eligible'||x.eligibility==='Not eligible')&&lines.every(x=>!x.bestBefore||x.bestBefore>=days[6]);const opening=known?lines.filter(x=>x.eligibility==='Eligible').reduce((s,x)=>s+x.quantity,0):null;let balance=opening;return {...k,opening,days:days.map(date=>{const demand=req.filter(x=>match(x)&&(x.date===date||(date===days[0]&&x.date&&x.date<date))).reduce((s,x)=>s+x.quantity,0);const incoming=deliveries.filter(x=>match(x)&&x.date===date&&(x.status==='Expected'||x.status==='Received')).reduce((s,x)=>s+x.quantity,0);if(balance!==null)balance+=incoming-demand;return {date,demand,incoming,balance}}),undated:req.filter(x=>match(x)&&!x.date).reduce((s,x)=>s+x.quantity,0)};});
+ const days=Array.from({length:7},(_,i)=>dateShift(w.mondayDate,i));const snap=openingSnapshot(w);const deliveries=w.deliveries||[];
+ const keys=new Map<string,{code:string;unit:string}>();for(const x of [...req,...deliveries,...(snap?.lines||[]).map(x=>({code:x.materialCode,unit:x.unit}))])keys.set(JSON.stringify([x.code,x.unit]),{code:x.code,unit:x.unit});
+ return [...keys.values()].map(k=>{
+  const match=(x:{code:string;unit:string})=>x.code===k.code&&x.unit===k.unit;
+  const lines=snap?.lines.filter(x=>x.materialCode===k.code&&x.unit===k.unit)||[];
+  const otherUnit=!!snap&&!lines.length&&snap.lines.some(x=>x.materialCode===k.code);
+  const confirmed=snap?.completenessStatus==='Confirmed';
+  const eligibilityKnown=lines.every(x=>x.eligibility==='Eligible'||x.eligibility==='Not eligible');
+  let stockNote='';
+  if(!snap)stockNote='No stock count on or before Monday';
+  else if(!confirmed)stockNote='Count not confirmed as complete';
+  else if(otherUnit)stockNote=`Counted in ${[...new Set(snap.lines.filter(x=>x.materialCode===k.code).map(x=>x.unit))].join('/')}, not ${k.unit}`;
+  else if(!eligibilityKnown)stockNote='Eligibility unknown for some batches';
+  else if(!lines.length)stockNote='Not in count (none on site)';
+  const known=!!snap&&confirmed&&!otherUnit&&eligibilityKnown;
+  const notEligible=lines.filter(x=>x.eligibility!=='Eligible'||(!!x.bestBefore&&x.bestBefore<w.mondayDate)).reduce((n,x)=>n+x.quantity,0);
+  type Lot={qty:number;exp:string};
+  const lots:Lot[]=known?lines.filter(x=>x.eligibility==='Eligible'&&!(x.bestBefore&&x.bestBefore<w.mondayDate)).map(x=>({qty:x.quantity,exp:x.bestBefore||''})):[];
+  const opening=known?lots.reduce((n,l)=>n+l.qty,0):null;
+  const byExpiry=(a:Lot,b:Lot)=>(a.exp||'9999').localeCompare(b.exp||'9999');
+  let deficit=0;
+  const dayRows=days.map(date=>{
+   const demand=req.filter(x=>match(x)&&(x.date===date||(date===days[0]&&x.date&&x.date<date))).reduce((s,x)=>s+x.quantity,0);
+   const incoming=deliveries.filter(x=>match(x)&&x.date===date&&(x.status==='Expected'||x.status==='Received')).reduce((s,x)=>s+x.quantity,0);
+   if(!known)return {date,demand,incoming,expired:0,balance:null};
+   let expired=0;for(const l of lots)if(l.exp&&l.exp<date&&l.qty>0){expired+=l.qty;l.qty=0}
+   if(incoming)lots.push({qty:incoming,exp:''});
+   let need=demand;lots.sort(byExpiry);for(const l of lots){if(need<=0)break;const use=Math.min(l.qty,need);l.qty-=use;need-=use}
+   deficit+=need;
+   const balance=Math.round((lots.reduce((n,l)=>n+l.qty,0)-deficit)*1e6)/1e6;
+   return {date,demand,incoming,expired:Math.round(expired*1e6)/1e6,balance};
+  });
+  return {...k,opening,countedAt:snap?.countedAt??null,stockNote,notEligible,days:dayRows,undated:req.filter(x=>match(x)&&!x.date).reduce((s,x)=>s+x.quantity,0)};
+ });
 }
 
 // Validate new optional records while retaining compatibility with older backups.
