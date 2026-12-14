@@ -1,4 +1,6 @@
-# TTC Production Planning — V0.4.5 (Integration Foundations — staging)
+# TTC Production Planning — V0.4.6 (Goods-In imports)
+
+Live app: https://reece-turmeric.github.io/ttc-production-planning/ · Latest release notes: [RELEASE-V0.4.6.md](RELEASE-V0.4.6.md)
 
 Modular React + TypeScript weekly production planning application for **The Turmeric Co.**, connecting Supply Chain weekly requirements to **Goods-In**, **Pre-prep**, **Prep (Pressing)**, **Bottling**, **HPP**, and **Fulfilment**.
 
@@ -42,7 +44,7 @@ npm run build    # Production bundle (dist/)
 See [RELEASE-V0.4.3.md](RELEASE-V0.4.3.md) for current implementation, operating instructions, testing status and outstanding work. This update supersedes conflicting earlier descriptions.
 
 ## Current development decisions
-See [PROJECT-DECISIONS.md](PROJECT-DECISIONS.md) and [RELEASE-V0.4.5.md](RELEASE-V0.4.5.md). These supersede conflicting older roadmap entries.
+See [PROJECT-DECISIONS.md](PROJECT-DECISIONS.md), [RELEASE-V0.4.5.md](RELEASE-V0.4.5.md) and [RELEASE-V0.4.6.md](RELEASE-V0.4.6.md). These supersede conflicting older roadmap entries.
 
 ## Hosting (GitHub Pages)
 Every push to `main` runs `.github/workflows/deploy.yml` on GitHub's servers: `npm ci` → `npm test` → `npm run build`, then publishes `dist/` to GitHub Pages at https://reece-turmeric.github.io/ttc-production-planning/. No Node.js is needed on the work laptop. If the tests fail, the site is not updated.

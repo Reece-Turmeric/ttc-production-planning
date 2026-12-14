@@ -628,7 +628,7 @@ export default function App() {
           ))}
         </nav>
 
-        <div className="sidebar-footer">Local browser demo · V0.4.5</div>
+        <div className="sidebar-footer">Local browser demo · V0.4.6</div>
       </header>
 
       <div className="layout">

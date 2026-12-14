@@ -1,6 +1,7 @@
 # Changelog
 
-## V0.4.6 (in progress) — Goods-In planning workbook, ingredient and stock imports
+## V0.4.6 — 14 December 2026 — Goods-In planning workbook, ingredient and stock imports
+See [RELEASE-V0.4.6.md](RELEASE-V0.4.6.md). Hosted on GitHub Pages from this release.
 - Goods-In has a drag-and-drop box for the week's ingredient sheet (.xlsx, .xlsm or .csv), read in the browser with no extra library.
 - Recognises the Unleashed Production Enquiry export automatically: component rows (negative quantities) become dated material requirements using Assemble By, one line per assembly tagged with assembly number and SKU. Finished product rows and Total Cost are not imported. Product groups (02, 03, 033, 04) can be included or excluded.
 - The export has no unit column. Agreed rule: confirmed materials first (03-HIM-SALT -> g; 02-VITA-MIX follows Unleashed, kg); description says Gram -> g; packaging (04) -> each; otherwise kg. A material's unit in material settings takes priority, and units can be changed per material before import (remembered in that browser). Large kg totals are highlighted for checking.
@@ -13,6 +14,7 @@
 - Confirmed units: 02-VITA-MIX follows Unleashed (kg); 03-HIM-SALT is grams (no base unit in Unleashed).
 - The separate stock count box is folded into a small "Load a separate stock count instead — e.g. a mid-week recount" link under the Planning workbook box (the workbook's RMSL normally provides the stock).
 - Mid-week counts: a confirmed full count dated after Monday restarts the daily balance on its date (taken as counted at the start of that day); earlier days keep the Monday count. Restarted days are marked ↻ in the daily plan. Unconfirmed mid-week counts are ignored.
+- The ingredient box is titled "Weekly ingredient sheet (Production Enquiry for the week)".
 - Tests use made-up fixtures only; no real export data is stored in the repo.
 
 ## V0.4.2 — Bottling-to-HPP Workboard & Sandbox Integration (10 December 2026)

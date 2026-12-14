@@ -26,3 +26,6 @@ See [RELEASE-V0.4.3.md](RELEASE-V0.4.3.md) for current implementation, operating
 
 ## V0.4.5 update
 See [PROJECT-DECISIONS.md](PROJECT-DECISIONS.md) for the authoritative development decisions and [RELEASE-V0.4.5.md](RELEASE-V0.4.5.md) for implemented scope and limitations. Earlier conflicting plans are superseded. No storage schema migration or live integration has been made.
+
+## V0.4.6 update
+See [RELEASE-V0.4.6.md](RELEASE-V0.4.6.md) → Known limits for the Goods-In import limits (weekly-only WPV totals, possible double counting with recipes plus an imported Production Enquiry, unit choices stored per browser, .xls not supported).
