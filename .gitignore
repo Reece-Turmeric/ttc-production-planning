@@ -6,3 +6,6 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Reference workbooks and old source dumps stay outside the public repo
+reference/
