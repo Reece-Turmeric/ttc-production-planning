@@ -153,7 +153,7 @@ export function IngredientSheetImport({ db, week, onSave }: Props) {
   );
 
   return (
-    <Panel title="Weekly ingredient sheet" className="ingredient-import">
+    <Panel title="Weekly ingredient sheet (Production Enquiry for the week)" className="ingredient-import">
       {!sheets.length && (
         <>
           <div
