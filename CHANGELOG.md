@@ -1,5 +1,14 @@
 # Changelog
 
+## V0.4.6 (in progress) — Goods-In ingredient sheet import
+- Goods-In has a drag-and-drop box for the week's ingredient sheet (.xlsx, .xlsm or .csv), read in the browser with no extra library.
+- Recognises the Unleashed Production Enquiry export automatically: component rows (negative quantities) become dated material requirements using Assemble By, one line per assembly tagged with assembly number and SKU. Finished product rows and Total Cost are not imported. Product groups (02, 03, 033, 04) can be included or excluded.
+- The export has no unit column. Agreed rule: description says Gram -> g; packaging (04) -> each; otherwise kg. A material's unit in material settings takes priority, and units can be changed per material before import (remembered in that browser). Large kg totals are highlighted for checking.
+- Other sheets: pick the header row and which columns hold code, description, quantity, unit and date.
+- Re-importing replaces the previous sheet's lines (hand-entered lines are kept); each import is recorded in the week's imports and audit events.
+- Imported lines feed the Goods-In daily balance, the demand-vs-count review and Pre-prep suggested tasks. Warns if recipe-derived demand also exists (double counting).
+- Tests use made-up fixtures only; no real export data is stored in the repo.
+
 ## V0.4.2 — Bottling-to-HPP Workboard & Sandbox Integration (10 December 2026)
 
 Integrated the Bottling-to-HPP Planning Workboard and Hypothetical Sandbox directly into the TTC Operations Planning app (`HPP` page).

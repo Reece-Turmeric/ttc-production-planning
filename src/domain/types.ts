@@ -54,6 +54,12 @@ export interface MaterialRecord extends BaseRecord {
   quantity: number;
   unit: string;
   requiredDate?: string | null;
+  /** Optional description, e.g. from an imported ingredient sheet. */
+  description?: string | null;
+  /** Set when the line came from an ingredient sheet import (ImportRecord.id). */
+  importId?: string | null;
+  /** File name or other source of the line. */
+  source?: string | null;
 }
 
 export interface SnapshotLine {

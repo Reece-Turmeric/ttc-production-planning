@@ -2726,3 +2726,12 @@ main:has(.bot-compact) #pageActions button {
 .capacity-day-nav .bot-drop-active {outline:2px dashed #b01a1a!important;}
 .goods-tabs {display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;}
 .goods-tabs button[aria-pressed='true'] {background:var(--accent);color:white;}
+.drop-zone {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;padding:20px;border:2px dashed var(--line);border-radius:10px;background:#fff;color:var(--muted);text-align:center;cursor:pointer;transition:border-color .15s,background .15s;}
+.drop-zone strong {color:var(--ink);font-size:1.05rem;}
+.drop-zone:hover,.drop-zone:focus-visible {border-color:var(--accent);}
+.drop-zone.dragging {border-color:var(--accent);background:#fdf0e2;}
+.ingredient-import details {margin:8px 0;}
+.ingredient-import fieldset.group-picks {display:flex;flex-direction:column;gap:4px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;}
+.ingredient-import td.warn {font-weight:600;}
+.ingredient-import fieldset.group-picks label.inline {display:flex;flex-direction:row;align-items:center;gap:8px;font-weight:500;}
+.ingredient-import fieldset.group-picks input[type=checkbox] {width:auto;margin:0;}
