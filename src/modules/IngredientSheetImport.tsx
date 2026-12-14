@@ -87,7 +87,7 @@ export function IngredientSheetImport({ db, week, onSave }: Props) {
   const unleashed = useMemo(() => (sheet && !manual ? detectUnleashedProduction(sheet.rows) : null), [sheet, manual]);
   const config = materialConfig(db, week);
   const unitFor = (code: string, description: string, group: string) =>
-    units[code] || config.materials.find((m) => m.code === code)?.unit || unleashedUnit(description, group);
+    units[code] || config.materials.find((m) => m.code === code)?.unit || unleashedUnit(description, group, code);
   const activeGroups = groups ?? unleashed?.groups.map((g) => g.code) ?? [];
   const unleashedBuilt = useMemo(() => {
     if (!sheet || !unleashed) return null;
@@ -253,10 +253,10 @@ export function IngredientSheetImport({ db, week, onSave }: Props) {
               </select>
             </label>
           </div>
-          <details open={unleashed.materials.some((m) => !units[m.code] && !config.materials.some((c) => c.code === m.code) && unleashedUnit(m.description, m.group) === 'kg' && largeKg(unleashedBuilt?.lines ?? [], m.code))}>
+          <details open={unleashed.materials.some((m) => !units[m.code] && !config.materials.some((c) => c.code === m.code) && unleashedUnit(m.description, m.group, m.code) === 'kg' && largeKg(unleashedBuilt?.lines ?? [], m.code))}>
             <summary>Check units ({unleashed.materials.filter((m) => activeGroups.includes(groupCode(m.group))).length} materials)</summary>
             <p>
-              The export has no unit column. Defaults: description says Gram → g, packaging → each, everything else → kg.
+              The export has no unit column. Defaults: confirmed materials (e.g. 02-VITA-MIX → g), description says Gram → g, packaging → each, everything else → kg.
               Changes are remembered in this browser for future imports.
             </p>
             <DataTable

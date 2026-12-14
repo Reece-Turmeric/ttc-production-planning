@@ -539,9 +539,18 @@ function unleashedDate(r: string[], c: UnleashedColumns): string | null {
 
 /**
  * Unit rule agreed for the Unleashed export (no unit column):
- * description mentions grams -> g; packaging (group 04) -> each; otherwise kg.
+ * confirmed code list first; description mentions grams -> g; packaging (group 04) -> each; otherwise kg.
  */
-export function unleashedUnit(description: string, group: string): string {
+/**
+ * Confirmed units for materials whose description does not say so.
+ * Add a code here when the planner confirms its Unleashed unit.
+ */
+export const KNOWN_UNLEASHED_UNITS: Record<string, string> = {
+  '02-VITA-MIX': 'g', // confirmed 14/12/2026
+};
+
+export function unleashedUnit(description: string, group: string, code?: string): string {
+  if (code && KNOWN_UNLEASHED_UNITS[code]) return KNOWN_UNLEASHED_UNITS[code];
   if (/\bgrams?\b/i.test(description)) return 'g';
   if (groupCode(group).startsWith('04')) return 'each';
   return 'kg';
@@ -585,7 +594,7 @@ export function buildUnleashedLines(
       materialCode: code,
       description,
       quantity: Math.round(-q * 1e6) / 1e6,
-      unit: opts.units?.[code] || unleashedUnit(description, group),
+      unit: opts.units?.[code] || unleashedUnit(description, group, code),
       requiredDate: date,
       sourceRows: [rowNo],
       reference: sku ? `${asm} · ${sku}` : asm,
