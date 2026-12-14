@@ -100,4 +100,27 @@ describe('stock count import', () => {
     expect(stockFallbackUnit('05-LBL-T')).toBe('each');
     expect(stockFallbackUnit('00-COC-T')).toBe('kg');
   });
+  it('restarts the daily balance from a confirmed mid-week count', async () => {
+    let week = createWeek(blank(), '2026-12-14');
+    week.materials = [req(week, '03-ROOT-T', 20, 'kg', '2026-12-14'), req(week, '03-ROOT-T', 30, 'kg', '2026-12-16'), req(week, '03-ROOT-T', 10, 'kg', '2026-12-17')];
+    const { build } = await loaded(week);
+    week = applyStockCount(week, { lines: build.lines, countedAt: '2026-12-14' }, { importId: 'mon', fileName: 'a', sheet: 's', complete: true });
+    const line = (batch: string, quantity: number, bestBefore = '2027-02-01') => ({ id: batch, materialCode: '03-ROOT-T', batch, bestBefore, quantity, unit: 'kg', eligibility: 'Eligible' as const });
+    // Wednesday recount finds only 40 kg (e.g. waste); balance restarts from it before Wednesday's demand.
+    week = applyStockCount(week, { lines: [line('W-1', 40)], countedAt: '2026-12-16' }, { importId: 'wed', fileName: 'b', sheet: 's', complete: true });
+    let root = balances(week, emptyMaterials()).find((r) => r.code === '03-ROOT-T')!;
+    expect(root.opening).toBe(180);
+    expect(root.days.map((d) => d.balance)).toEqual([160, 160, 10, 0, 0, 0, 0]);
+    expect(root.days[2].recounted).toBe(true);
+    expect(root.stockNote).toBe('Recounted 2026-12-16');
+    // An unconfirmed recount is ignored.
+    week = applyStockCount(week, { lines: [line('T-1', 999)], countedAt: '2026-12-17' }, { importId: 'thu', fileName: 'c', sheet: 's', complete: false });
+    root = balances(week, emptyMaterials()).find((r) => r.code === '03-ROOT-T')!;
+    expect(root.days[3].balance).toBe(0);
+    // A recount that leaves a material out means none on site from that day.
+    week = applyStockCount(week, { lines: [{ ...line('X', 5), materialCode: '03-OTHER-T' }], countedAt: '2026-12-18' }, { importId: 'fri', fileName: 'd', sheet: 's', complete: true });
+    root = balances(week, emptyMaterials()).find((r) => r.code === '03-ROOT-T')!;
+    expect(root.days.map((d) => d.balance)).toEqual([160, 160, 10, 0, 0, 0, 0]);
+    expect(root.stockNote).toBe('Not in count (none on site)');
+  });
 });

@@ -2742,3 +2742,6 @@ main:has(.bot-compact) #pageActions button {
 .workbook-import .workbook-parts label.inline {display:flex;align-items:center;gap:8px;}
 .workbook-import .workbook-parts input[type=checkbox] {width:auto;margin:0;}
 .workbook-import .workbook-parts label.inline {flex-direction:row;justify-content:flex-start;text-align:left;}
+details.stock-alt {margin:-4px 0 16px;}
+details.stock-alt > summary {cursor:pointer;color:var(--accent);font-size:.9rem;padding:4px 2px;width:max-content;}
+details.stock-alt[open] > summary {margin-bottom:8px;}

@@ -8,7 +8,7 @@ import {
   resolveStockUnit,
   STOCK_IMPORT_SOURCE,
 } from '../domain/stockCount';
-import { materialConfig, openingSnapshot } from '../domain/materials';
+import { materialConfig, openingSnapshot, midWeekCounts, dateShift } from '../domain/materials';
 import type { PlanningDatabase, PlanningWeek } from '../domain/types';
 import { uid } from '../domain/utils';
 import { loadUnitPrefs, saveUnitPrefs, UNIT_OPTIONS } from './unitPrefs';
@@ -46,7 +46,7 @@ export function StockCountImport({ db, week, onSave }: Props) {
   );
 
   const current = openingSnapshot(week);
-  const imported = [...week.snapshots].reverse().find((s) => s.importType === STOCK_IMPORT_SOURCE);
+  const recounts = midWeekCounts(week);
 
   const load = async (file: File | undefined) => {
     if (!file) return;
@@ -77,7 +77,9 @@ export function StockCountImport({ db, week, onSave }: Props) {
   };
 
   const countedAt = built?.countedAt ?? null;
-  const afterMonday = !!countedAt && countedAt > week.mondayDate;
+  const sunday = dateShift(week.mondayDate, 6);
+  const midWeek = !!countedAt && countedAt > week.mondayDate && countedAt <= sunday;
+  const afterWeek = !!countedAt && countedAt > sunday;
 
   const doImport = () => {
     if (!built || !countedAt || !built.lines.length || !sheet) return;
@@ -120,7 +122,9 @@ export function StockCountImport({ db, week, onSave }: Props) {
             {current
               ? `Opening stock for this week comes from the count on ${fmtDate(current.countedAt)} (${current.source}, ${current.lines.length} lines${current.completenessStatus === 'Confirmed' ? ', full count' : ', not confirmed as complete'}).`
               : 'No stock count on or before Monday yet, so opening stock shows as Unknown.'}
-            {imported && imported !== current ? ` Latest import: ${fmtDate(imported.countedAt)} from ${imported.source}.` : ''}
+            {recounts.length
+              ? ` Mid-week ${recounts.length > 1 ? 'counts' : 'count'} in use from ${recounts.map((r) => fmtDate(r.countedAt)).join(', ')}.`
+              : ' Use this for a mid-week recount: the daily balance restarts from it on its count date.'}
           </p>
         </>
       )}
@@ -160,10 +164,15 @@ export function StockCountImport({ db, week, onSave }: Props) {
           {!complete && (
             <p className="warn">Opening stock stays Unknown until a count is confirmed as complete.</p>
           )}
-          {afterMonday && (
+          {midWeek && complete && (
+            <p className="good">
+              Mid-week count: from {fmtDate(countedAt!)} the daily balance restarts from this count (taken as counted at
+              the start of that day). Earlier days keep using the Monday count.
+            </p>
+          )}
+          {afterWeek && (
             <p className="warn">
-              The count date is after this week's Monday, so it won't be used as this week's opening stock. It will be
-              stored with this week for reference.
+              The count date is after this week, so it won't change this week's balances. Switch to that week to use it.
             </p>
           )}
           {built.warnings.map((w) => (
