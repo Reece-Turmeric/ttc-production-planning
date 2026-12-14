@@ -1,0 +1,6 @@
+{
+  "name": "TTC Production Planning",
+  "description": "Weekly operations and production planning workspace for The Turmeric Co. across Supply Chain, Pre-prep, Prep, Bottling, HPP, and Fulfilment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

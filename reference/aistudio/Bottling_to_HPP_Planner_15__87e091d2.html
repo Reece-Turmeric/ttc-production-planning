@@ -1,0 +1,2682 @@
+<!doctype html>
+<html lang="en-GB">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bottling to HPP Planner</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#182a27;background:#f3f6f4;line-height:1.45;--green:#17564a;--line:#d6e0da;--light:#eef4f0}
+*{box-sizing:border-box}body{margin:0}header{background:#123c34;color:white;padding:1.65rem max(1rem,calc((100% - 1200px)/2));padding-inline:max(1rem,calc((100% - 1200px)/2));}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.55rem,4vw,2.3rem);letter-spacing:-.045em}header p{color:#d7e8df;margin-top:.4rem}main{max-width:1240px;margin:auto;padding:1rem}
+section,details.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:1rem;margin-bottom:1rem}h2{font-size:1.22rem}h3{font-size:1rem}p+*,h2+*,h3+*{margin-top:.65rem}.row{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem 1rem}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:.8rem;margin-top:.7rem}
+button,input,select,textarea{font:inherit}button,input,select{min-height:2.4rem}button{cursor:pointer;border:1px solid #b9cdc2;border-radius:6px;background:white;color:var(--green);padding:.35rem .75rem;font-weight:650}button.primary,button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}button:disabled{opacity:.5;cursor:default}input,select,textarea{border:1px solid #a8bdb1;border-radius:6px;background:white;color:inherit;padding:.35rem .5rem}textarea{width:100%;resize:vertical}#paste{min-height:105px;font-family:monospace;font-size:.84rem;white-space:pre}label{display:flex;flex-direction:column;gap:.25rem;font-size:.88rem;font-weight:650}label.inline{display:inline-flex;flex-direction:row;align-items:center;gap:.4rem}input[type=checkbox]{min-height:0}input[type=number]{width:100%;max-width:9rem}.grid input[type=number]{max-width:none}summary{cursor:pointer;font-weight:700}summary+p{margin-top:.65rem}.muted,small{color:#50635a;font-size:.89rem}.scroll{overflow:auto;margin-top:.65rem}table{width:100%;border-collapse:collapse;font-size:.89rem;text-align:left}th{background:var(--light);color:#24433a;font-weight:700}td,th{padding:.5rem .62rem;border-bottom:1px solid var(--line);white-space:nowrap}td{font-variant-numeric:tabular-nums}tbody tr:nth-child(even){background:#fafcfb}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.6rem}.card{padding:.55rem .65rem;background:var(--light);border-radius:6px}.card strong{display:block;font-size:1.35rem}.warn{background:#fff4db;color:#60440f;border:1px solid #e8ce91;padding:.65rem;border-radius:6px}.warn ul{margin:.35rem 0 .1rem;padding-left:1.25rem}.panel-settings h3{margin-top:.85rem}.badge{font-size:.8rem;font-weight:650;color:#69490c}#errors:empty{display:none}[hidden]{display:none!important}
+@media print{body{background:white}main{max-width:none;padding:0}header{padding:.4cm;color:#182a27;background:white}header p{color:#182a27}.noprint{display:none!important}section{padding:.3cm;border:0;margin:0 0 .25cm}table{font-size:9pt}td,th{white-space:normal;padding:3px}.scroll{overflow:visible}tr{break-inside:avoid}}
+:root{--bg:#FFFBF5;--paper:#fff;--ink:#1A1613;--muted:#6B5F57;--line:#E2D9CE;--light:#FBF3E6;--soft:#FFF1E6;--orange:#B94411;--brand:#F26522;--brand-ink:#8A320B;--blue:#466084;--green:#2F8A3E;font-family:Montserrat,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;font-size:14px;background:var(--bg);color:var(--ink)}
+.top{background:var(--bg);border-bottom:1px solid var(--line);padding:18px clamp(18px,3vw,36px);color:var(--ink)}
+.brand{font-size:10px;letter-spacing:.16em;font-weight:800;color:var(--muted);position:relative;padding-left:43px;text-transform:uppercase}
+.brand:before{content:'';position:absolute;left:0;top:4px;width:29px;height:29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFC289,var(--brand) 58%,#B94411);box-shadow:0 3px 10px #F2652226}
+.turmeric-mark{position:absolute;z-index:1;top:1px;left:0;width:25px;height:25px;display:grid;place-items:center;pointer-events:none}
+.turmeric-root{position:relative;width:16px;height:6px;transform:rotate(-30deg);border-radius:999px;background:#fff0ca;box-shadow:0 1px 1px #79310180}
+.turmeric-root::before,.turmeric-root::after{content:'';position:absolute;border-radius:999px;background:#fff0ca}
+.turmeric-root::before{width:8px;height:5px;left:3px;top:-3px;transform:rotate(43deg)}
+.turmeric-root::after{width:7px;height:5px;left:6px;top:3px;transform:rotate(28deg)}
+.turmeric-root{background:radial-gradient(circle at 77% 50%,#ffb044 0 1.5px,#fff0ca 1.8px)}
+@media print{.brand::before,.turmeric-root,.turmeric-root::before,.turmeric-root::after{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+.brand strong{display:block;font-size:20px;color:var(--ink);letter-spacing:-.035em;font-weight:800;margin-top:1px;text-transform:none}
+main{max-width:1480px;padding:26px clamp(14px,3vw,36px) 40px}
+.topline{position:relative;isolation:isolate;padding:11px 0 18px}
+.topline:before{content:'';position:absolute;inset:-15px 0 0;z-index:-1;background-image:linear-gradient(#E8DEC870 1px,transparent 1px),linear-gradient(90deg,#E8DEC870 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,#000,transparent 77%)}
+.topline h1{font-size:clamp(32px,4vw,52px);font-weight:900;line-height:1.06;letter-spacing:-.055em}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--orange);margin-bottom:4px;display:flex;align-items:center;gap:9px}
+.eyebrow:before{content:'12';background:var(--brand);color:#1A1613;width:23px;height:23px;border-radius:50%;display:inline-grid;place-items:center;letter-spacing:0}
+.accent{color:var(--brand-ink);background:linear-gradient(180deg,transparent 68%,#FFE0C4 68%);padding-right:.08em}
+section,details.panel{border-radius:22px;padding:clamp(13px,2vw,24px);box-shadow:0 12px 32px -24px #1A16132B}
+h2{font-size:1.45rem;font-weight:850;letter-spacing:-.035em}
+button{border-radius:999px;border:1px solid var(--line);color:var(--ink);font-size:.9rem;padding:.45rem .85rem}
+button:hover:not(:disabled){background:var(--soft);border-color:#FFC289}
+button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button.primary:hover:not(:disabled){background:var(--brand-ink);border-color:var(--brand-ink)}
+button[aria-pressed=true]{background:var(--brand);color:var(--ink);border-color:var(--brand);box-shadow:0 4px 10px #F2652226}
+button[aria-pressed=true]:hover:not(:disabled){background:#f57b41}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;background:var(--bg);accent-color:var(--brand)}
+label,.muted,small{color:var(--muted)}
+th{font-size:.76rem;text-transform:uppercase;letter-spacing:.045em;background:var(--bg);color:var(--muted)}
+tbody tr:nth-child(even){background:#FFFCF8}tr:hover td{background:#FFF5EC}
+.card{background:linear-gradient(140deg,#FFEBD7,#FFFBF5 64%);border:1px solid #F1DFCB;border-radius:15px;padding:.68rem .85rem}
+.card strong{font-size:1.55rem;letter-spacing:-.045em}
+.warn{background:var(--soft);border:1px solid #F6C39A;border-left:4px solid var(--brand);border-radius:12px;color:var(--brand-ink)}
+.report-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.timeline-head{margin-top:1.35rem}
+.week-chart{display:grid;grid-template-columns:repeat(auto-fit,minmax(133px,1fr));gap:.55rem;margin-top:.8rem}
+.week-day{border-radius:14px;display:grid;gap:.3rem;text-align:left;padding:.6rem .65rem;background:#FFFBF5;font-weight:550;align-content:start}
+.week-day[aria-pressed=true]{background:#FFF1E6;border-color:#F26522;box-shadow:none}
+.week-day strong{font-size:.94rem}.week-day span{font-size:.79rem}
+.week-bar{display:block;position:relative;height:11px;border-radius:9px;background:#EFE6DA;margin:.18rem 0}
+.week-fill{display:block;height:100%;background:#F26522;border-radius:9px}
+.week-fill.over{background:#B01A1A}
+.week-limit{position:absolute;top:-2px;bottom:-2px;width:2px;background:#1A1613;border-radius:2px}
+.timeline{min-width:770px;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.timeline-grid{display:grid;grid-template-columns:90px minmax(0,1fr);border-bottom:1px solid #EFE8E0;align-items:stretch}
+.timeline-grid:last-child{border-bottom:0}
+.lane-label{font-size:.78rem;font-weight:800;padding:.55rem .6rem;background:var(--bg);align-content:center}
+.lane-track{position:relative;min-height:55px;background-image:linear-gradient(90deg,#E2D9CE90 1px,transparent 1px);background-size:var(--hour) 100%}
+.lane-track.axis{min-height:30px;background-color:#FFFBF5}
+.tick{position:absolute;top:.34rem;font-size:.72rem;color:#6B5F57;padding-left:3px}
+.activity{position:absolute;top:7px;height:20px;padding:1px 4px;background:#FFE0C4;border:1px solid #E7AC7F;border-radius:4px;color:#702903;overflow:hidden;white-space:nowrap;font-size:.74rem;font-weight:700}
+.load-marker{position:absolute;top:32px;height:17px;min-width:12px;background:#F26522;color:#1A1613;border-radius:5px;font-size:.68rem;font-weight:850;text-align:center;line-height:17px}
+.hpp-lane .lane-track{min-height:36px}.hpp-lane .load-marker{top:9px;background:#466084;color:white}
+.activity.hpp{background:#CCE6D0;border-color:#77AA82;color:#184624}
+.activity.clean{background:#ECEEF7;border-color:#A2ACC3;color:#334C72}
+.activity.stop{background:#F4EDEA;border-color:#C5ADA3;color:#504137}
+.activity.special{background:#FFE0C4;border-color:#E7AC7F;color:#702903}
+@media print{.topline{display:none}.week-day,.timeline-grid,.week-fill,.load-marker,.activity{print-color-adjust:exact;-webkit-print-color-adjust:exact}.timeline{min-width:0}section{box-shadow:none}.week-chart{grid-template-columns:repeat(5,1fr)}}
+.activity.mixed{background:#B8CBED;border-color:#6683AF;color:#334C72}
+#roster input[type=time]{width:8rem}
+#roster input:disabled{opacity:.5}
+#roster td:nth-child(2){text-align:center;width:65px}
+#roster th:nth-child(2){text-align:center}
+#work-hours .row{margin-top:.65rem}
+.arrival-breakdown{margin-top:1rem}
+.arrival-breakdown summary{color:var(--brand-ink)}
+.load-marker.minute{min-width:3px;height:10px;margin-top:3px;border-radius:3px}
+.activity.shift{background:#E8F5EA;border-color:#A3C9AA;color:#1E6128}
+.closed-hours{display:inline-block;padding:.6rem;font-size:.8rem;color:var(--muted)}
+.planner-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;margin-bottom:1rem}
+.planner-tabs{border:1px solid var(--line);border-radius:999px;background:white;display:flex;gap:.2rem;padding:.2rem}
+.planner-tabs button{border-color:transparent;padding-inline:1.2rem}
+.planner-details .panel, .panel-import:not([open]), .panel-settings:not([open]){padding:0 clamp(13px,2vw,24px);border-radius:13px;margin-bottom:.6rem}
+.planner-details .panel[open]{padding-bottom:1rem}
+.planner-details summary, .panel-import:not([open]) summary, .panel-settings:not([open]) summary{padding:.7rem 0}
+#detailPanel .row{margin-bottom:.65rem}
+.timeline-head h3{font-size:1.1rem}
+.day-facts{display:flex;flex-wrap:wrap;gap:.4rem}
+.day-facts span{background:var(--light);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:.2rem .55rem;font-size:.78rem;font-weight:650}
+.compact-lane .lane-track{min-height:36px}
+.compact-lane .load-marker{top:9px}
+#chartNote{margin-top:.55rem}
+@media (max-width:680px){.planner-toolbar{align-items:flex-start}.week-chart{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}.planner-tabs button{padding-inline:.75rem}}
+@media print{.planner-details details:not([open]){display:none}#visuals{break-inside:avoid}.week-chart{grid-template-columns:repeat(7,1fr)}}
+.workboard-cards{display:grid;grid-template-columns:minmax(0,4fr) minmax(165px,1fr);gap:.75rem;margin-bottom:1rem}
+#workboardMetrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem}
+.board-card{background:white;border:1px solid #ebc4b4;border-radius:13px;padding:.75rem .85rem;min-height:99px;display:flex;flex-direction:column;align-items:flex-start;gap:.25rem}
+.board-card strong{font-size:1.35rem;letter-spacing:-.035em}
+.board-card>span,.board-card label{font-size:.82rem;font-weight:650;color:var(--ink)}
+.board-card small,.board-card p{font-size:.75rem}
+.board-card button{min-height:0;font-size:.74rem;padding:.16rem .6rem}
+.board-alert{background:#fff0ec;border-color:#d04b3e;color:#95201b}
+.board-alert button{background:#a62620;color:white;border-color:#a62620}
+.scope-mode label,.scope-mode select{width:100%}
+.scope-mode select{min-height:1.9rem;padding:.2rem;font-size:.82rem}
+.board-checks{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.6rem}
+.board-checks span,.board-checks button{border:1px solid #ebc4b4;background:#fff2e8;color:var(--brand-ink);border-radius:999px;padding:.2rem .6rem;font-size:.75rem;min-height:0}
+.board-checks button.check-danger{background:#fff0ec;border-color:#d04b3e;color:#95201b}
+.activity.run-conflict{background:#ffe0d8;border-color:#d04b3e;color:#851d18}
+.queue-lane .lane-track{min-height:47px;background-color:#fff4ed}
+.queue-mark{position:absolute;bottom:0;border:1px solid #fff4ed;border-bottom:0;background:#e7c2b1;color:#4f2916;border-radius:4px 4px 0 0;text-align:center;font-size:.71rem;font-weight:750;min-width:1px}
+.queue-mark.peak{background:#f26522;color:#291606}
+#queueCaption{margin-top:.7rem}
+.packing-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:.65rem;margin-top:.7rem}
+.packing-card{padding:.65rem;background:#fffbf7;border:1px solid #ebc4b4;border-radius:10px}
+.packing-head{display:flex;justify-content:space-between;gap:.35rem;align-items:center;font-size:.76rem;margin-bottom:.35rem}
+.packing-status{background:#fce6d4;border-radius:999px;padding:.1rem .5rem;white-space:nowrap;font-weight:700}
+.packing-status.shared{background:#ccdcf5;color:#233e6b}
+.packing-status.vegan{background:#dbf0dd;color:#275e2d}
+.packing-status.unknown{background:#ffdfd9;color:#8d201a}
+.basket-slots{display:grid;grid-template-columns:repeat(var(--baskets),minmax(0,1fr));gap:.25rem;margin-top:.55rem}
+.basket-slots span{background:#f26522;color:#251a13;text-align:center;font-size:.75rem;font-weight:750;border-radius:4px;padding:.22rem .1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.basket-slots span.basket-shared{background:#b8cbed;color:#233e6b}
+.basket-slots span.basket-empty{background:#f5e8df;border:1px dashed #c89a82}
+@media(max-width:900px){.workboard-cards{grid-template-columns:1fr}#workboardMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Compact workboard and modal controls */
+:root{--bg:#fbf5f1;--line:#efc8b9;--light:#fcf0e8}
+html{scrollbar-gutter:stable}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand switch" "actions actions";align-items:center;gap:.5rem .75rem;padding:.5rem clamp(12px,2vw,28px);background:#fff}
+.top .board-brand{grid-area:brand;min-width:0}
+.top .header-actions{grid-area:actions}
+.top .view-switch{grid-area:switch;justify-self:end}
+@media(min-width:601px) and (max-width:1039px){.top:has(.header-actions[hidden]){grid-template-areas:"brand switch"}}
+@media(max-width:600px){.top:has(.header-actions[hidden]){grid-template-areas:"brand" "switch"}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr);grid-template-areas:"brand" "switch" "actions"}}
+.board-brand{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem 1rem}
+.brand{font-size:.65rem;padding-left:35px}.brand:before{width:25px;height:25px;top:1px}
+.brand strong{font-size:1.1rem;line-height:1.1}
+.header-actions{gap:.45rem}.header-actions button,.planner-toolbar>button{min-height:2rem;padding:.3rem .85rem}
+.date-pill{padding:.15rem .6rem;background:var(--light);border:1px solid var(--line);border-radius:999px;font-size:.76rem;font-weight:750}
+main{padding:12px clamp(12px,2vw,28px) 28px}
+section,.planner-details .panel{border-radius:13px;box-shadow:none}
+section{padding:.85rem;margin-bottom:1rem}
+.planner-toolbar{margin-bottom:.65rem}
+.planner-tabs{padding:.12rem}.planner-tabs button{min-height:1.9rem;padding:.22rem .85rem}
+#emptyState{margin:.6rem auto;max-width:740px;padding:1.25rem}
+#visuals h2,.daily-board h3{font-size:1.16rem}
+#visuals #pageCaption{font-size:.82rem}
+.workboard-cards,#workboardMetrics{gap:.65rem}
+.board-card{min-height:93px;padding:.6rem .72rem}
+.week-chart{grid-template-columns:repeat(7,minmax(110px,1fr));overflow-x:auto;padding:0 1px 3px;gap:.45rem}
+.week-day{gap:.18rem;padding:.4rem .5rem;border-radius:8px}
+.week-day strong{font-size:.84rem;white-space:nowrap}
+.week-day-head,.week-day-foot{display:flex;align-items:center;justify-content:space-between;gap:.2rem}
+.week-day-head{flex-wrap:wrap}
+.week-day-head span{font-weight:750;color:var(--brand-ink)}
+.week-day-foot span{font-size:.75rem;color:var(--muted)}
+.week-bar{height:7px}
+.daily-board .timeline-head{margin-top:0}
+.daily-board .day-facts{margin-top:.26rem}
+.daily-board .day-facts span{padding:.05rem .36rem;background:transparent;border:0}
+.daily-board .timeline{border-radius:8px}
+.daily-board .timeline-grid{grid-template-columns:105px minmax(0,1fr)}
+.daily-board .lane-track.axis{background:#fcf0e8}
+.daily-board .lane-track{min-height:46px}
+.daily-board .hpp-lane .lane-track,.daily-board .compact-lane .lane-track{min-height:35px}
+.daily-board .lane-track.axis{min-height:29px}
+.daily-board .timeline-grid:not(.hpp-lane):not(.compact-lane) .load-marker{top:27px}
+.planner-modal{border:1px solid var(--line);border-radius:15px;color:var(--ink);background:#fffdfb;width:min(92vw,610px);max-height:88vh;overflow:auto;padding:1rem 1.15rem;box-shadow:0 14px 50px #38221332}
+.planner-modal.wide{width:min(94vw,880px)}
+.planner-modal::backdrop{background:#281a1266}
+.planner-modal .modal-head{display:flex;justify-content:space-between;align-items:center;gap:.7rem;border-bottom:1px solid var(--line);padding-bottom:.6rem;margin-bottom:.75rem}
+.modal-head h2{font-size:1.18rem}
+.modal-head button{min-height:1.9rem}
+.modal-actions{margin-top:.75rem;display:flex;justify-content:flex-end}
+.planner-modal .warn{margin-top:.65rem}
+.picker-field{display:flex;flex-direction:column;gap:.25rem;font-size:.82rem;font-weight:650}
+.picker-trigger{border:1px solid #eec7b7;border-radius:7px;background:#fff8f3;text-align:left;padding:.28rem .52rem;min-height:2rem}
+.scope-mode .picker-field{width:100%}
+.choice-modal{width:min(90vw,400px)}
+.choice-list{display:grid;gap:.45rem}
+.choice-option{display:grid;text-align:left;border-radius:8px;padding:.55rem .75rem;background:#fff8f3}
+.choice-option span{font-size:.78rem;font-weight:500}
+.choice-option[aria-pressed=true]{background:#fce5d7;box-shadow:none}
+@media(max-width:650px){.week-chart{grid-template-columns:repeat(7,minmax(105px,1fr))}.board-brand{gap:.35rem}.header-actions{width:100%}#workboardMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.planner-modal{display:none}.top{padding:.3cm}.week-chart{grid-template-columns:repeat(7,1fr);overflow:visible}}
+:root{--brand:#F26522;--blue:#466084;--green:#046E26;--ink:#1A1613}
+body,button,input,select,textarea{font-variant-numeric:tabular-nums}
+.top{position:sticky;top:0;z-index:5;min-height:52px}
+#settingsPanel{height:100dvh;max-height:100dvh;max-width:100vw;width:min(94vw,680px);margin:0 0 0 auto;right:0;left:auto;top:0;border-radius:14px 0 0 14px}
+#settingsPanel .modal-head{position:sticky;top:-1rem;background:#fffdfb;z-index:2;padding-top:.55rem}
+#settingsPanel[open]{animation:drawer-in .17s ease-out}
+@keyframes drawer-in{from{transform:translateX(100%)}to{transform:translateX(0)}}
+@media(prefers-reduced-motion:reduce){#settingsPanel[open]{animation:none}}
+.shift-day-card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:9px;background:#fffbf8;overflow:hidden}
+.shift-day-card:has(button[aria-pressed=true]){border-color:var(--brand);outline:1px solid #f2652240}
+.shift-day-card .week-day{flex:1 0 auto;width:100%;border:0;border-radius:0}
+.inline-shift{display:grid;gap:.24rem;padding:.35rem .4rem .45rem;background:var(--light)}
+.inline-shift input[type=time]{width:100%;min-width:0;padding:.25rem;font-size:.82rem;min-height:1.8rem}
+.inline-shift input:disabled{opacity:.45}
+.inline-shift label{font-size:.78rem}
+.daily-board .overlap-lane .lane-track{min-height:64px}
+.daily-board .timeline-grid.overlap-lane .load-marker{top:46px}
+.overlap-badge{position:absolute;top:29px;background:#a62620;color:white;padding:0 .45rem;border-radius:999px;font-size:.66rem;font-weight:800}
+.activity.shift,.activity.hpp:not(.mixed):not(.special){border-color:#046E26;color:#046E26;background:#d9eedf}
+.activity.mixed{border-color:#466084;color:#263d61;background:#d4e1f2}
+.flow-legend{display:flex;gap:.9rem;flex-wrap:wrap;margin-top:.7rem;color:var(--muted);font-size:.75rem}
+.legend-swatch{display:inline-flex;align-items:center;gap:.3rem}
+.legend-swatch::before{content:'';width:.65rem;height:.65rem;background:var(--brand);border-radius:50%}
+.legend-swatch.staging::before{background:#e7c2b1;border:1px solid #b9643c}
+.legend-swatch.shift::before{background:#046E26}
+.legend-swatch.shared::before{background:#466084}
+.legend-swatch.conflict::before{background:#a62620}
+.workbench-head{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-bottom:.75rem}
+.workbench-head>.row{align-items:center;gap:.35rem}
+.workbench-head .row button{min-height:1.85rem;font-size:.76rem}
+.workbench-tabs{display:flex;gap:.2rem;align-items:center;flex-wrap:wrap;background:#fff2e8;border:1px solid var(--line);border-radius:15px;padding:.2rem}
+.workbench-tabs button{background:transparent;border-color:transparent;min-height:1.85rem;padding:.25rem .7rem;font-size:.8rem}
+.workbench-tabs button[aria-selected=true]{background:#F26522;color:#1A1613}
+#workbenchDate{font-size:.76rem;color:var(--muted)}
+.order-actions{display:flex;gap:.25rem}
+.order-actions button{min-height:1.65rem;min-width:1.65rem;padding:0 .2rem}
+#workbench select{min-height:1.9rem;padding:.22rem}
+@media print{.top{position:static}.workbench-tabs{display:none}}
+.shift-inputs-daily{display:flex;gap:.45rem;align-items:end;flex-wrap:wrap}
+.shift-inputs-daily .inline{align-self:center;margin-top:.8rem}
+.shift-inputs label,.break-bar label{font-size:.75rem}
+.shift-inputs input[type=time],.break-bar input[type=time],.break-bar select,.timeline-head select,.scope-mode select{min-height:1.95rem;padding:.23rem .38rem}
+.break-bar{margin-top:.7rem;padding:.5rem .65rem;border:1px solid #efc8b9;border-radius:8px;background:#fff8f3}
+.break-bar .row{gap:.4rem .65rem}
+.break-bar h4{font-size:.84rem;margin:0 .4rem .3rem 0}
+.break-bar .warn,#dailyHoursError{margin-top:.35rem}
+.block-chips{display:flex;gap:.35rem;flex-wrap:wrap}
+.block-chips:empty{display:none}
+.block-chip{margin-top:.4rem;min-height:1.65rem;padding:.18rem .52rem;background:#f4e5da;font-size:.75rem}
+.block-chip.clean,.activity.planned-clean{background:#e2eaf7;border-color:#8399ba;color:#253a58}
+.daily-board .timeline-head .row{gap:.4rem .65rem}
+.scope-mode label{width:100%}
+.activity.planned-break{background:#ffe3cb;border-color:#c77842;color:#743510}
+.drawer-stops{margin-top:.9rem;padding:.5rem .65rem;border:1px solid var(--line);border-radius:8px;background:#fff8f3}
+.drawer-stops h3{font-size:.86rem}
+.drawer-stops .block-chip{border:1px solid var(--line);border-radius:999px}
+.break-bar{padding:0;border-radius:12px;background:#fff8f3}
+.break-bar-top,.break-bar-heading,.break-bar-controls{display:flex;align-items:center;gap:.5rem}
+.break-bar-top{justify-content:space-between;padding:.5rem .65rem}
+.break-bar-heading{flex:none}
+.break-bar-controls{justify-content:flex-end}
+.break-bar h4{margin:0;white-space:nowrap}
+.break-summary-pill{border:1px solid var(--line);background:#fff4eb;color:#765644;border-radius:999px;padding:.18rem .5rem;font-size:.72rem;font-weight:700;white-space:nowrap}
+.break-summary-pill[data-deducted=true]{background:#ffe5d4;color:#8a320b}
+.break-segment,.break-time-pill{display:flex;align-items:center;gap:.14rem;padding:.13rem;border:1px solid var(--line);border-radius:999px;white-space:nowrap}
+.break-segment{background:#f9ede5}
+.break-segment button,.break-bar-controls #addBlock{min-height:1.84rem;padding:.2rem .55rem;font-size:.77rem;white-space:nowrap}
+.break-segment button{border-color:transparent;background:transparent}
+.break-segment button[aria-pressed=true]{background:#F26522;color:#1A1613;box-shadow:none}
+.break-time-pill{gap:.22rem;padding-inline:.4rem;background:#fff}
+.break-time-pill input[type=time]{border:0;border-radius:6px;background:transparent;min-height:1.7rem;padding:.12rem .05rem;font:inherit;font-size:.78rem}
+.break-time-pill span{color:var(--muted)}
+.break-block-list{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;padding:.43rem .65rem;border-top:1px solid #f1d9cb}
+.break-block-list .break-empty{font-size:.79rem}
+.break-stop-chip{display:inline-flex;white-space:nowrap;align-items:center;gap:.35rem;border:1px solid #efc8b9;border-radius:999px;background:#fff0e2;padding:.15rem .2rem .15rem .5rem;font-size:.76rem}
+.break-stop-chip.clean{border-color:#b7c8df;background:#edf3fc}
+.break-stop-time{font-family:ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}
+.break-stop-meta{color:#615950}
+.break-stop-remove{display:inline-grid;place-items:center;width:1.3rem;height:1.3rem;min-height:0;padding:0;line-height:1;font-size:.9rem;border:1px solid #d1b19f;border-radius:50%;background:#fff}
+.break-stop-chip.clean .break-stop-remove{border-color:#b7c8df}
+.break-bar>#breakError{margin:.35rem .65rem .55rem}
+@media(max-width:940px){.break-bar-top{flex-wrap:wrap}.break-bar-controls{justify-content:flex-start;flex-wrap:wrap}}
+@media print{.break-bar-controls{display:none!important}}
+.week-carryover,.daily-carryover{background:#fff0d5;color:#734500;border:1px solid #eec78a;border-radius:999px;font-weight:750}
+.week-carryover{justify-self:start;padding:.07rem .4rem;font-size:.72rem}
+.week-carryover-empty{background:transparent;border-color:transparent;color:var(--muted)}
+.daily-carryover{min-height:0;padding:.14rem .55rem;font-size:.75rem}
+.view-switch{display:flex;gap:.15rem;align-items:center;border:1px solid var(--line);border-radius:999px;background:#fff4ec;padding:.15rem}
+.view-switch button{border-color:transparent;background:transparent;min-height:1.95rem;padding:.2rem .68rem;font-size:.79rem;white-space:nowrap}
+.view-switch button[aria-pressed=true]{background:#F26522;color:#1A1613;box-shadow:none}
+.whatif-fields,.whatif-presets{margin-top:.65rem}
+.whatif-presets button{min-height:1.9rem;font-size:.79rem}
+#whatIfDuration{display:inline-block;margin-top:.65rem}
+.whatif-actions{flex-wrap:wrap;gap:.45rem}
+.sandbox-heading{padding:.6rem .85rem}
+.sandbox-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin-bottom:1rem}
+.sandbox-panels{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:.8rem;align-items:start}
+.sandbox-panels h2,#sandboxView .daily-board h2{font-size:1.13rem}
+.sandbox-table td,.sandbox-table th{padding:.35rem .32rem}
+.sandbox-table input{min-width:4rem;width:5rem;min-height:1.7rem;padding:.13rem .27rem}
+#sandboxPresets button{min-height:1.75rem;font-size:.75rem}
+.sandbox-line-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:.6rem}
+.sandbox-line-cards .board-card{min-height:unset}
+.sandbox-line-cards strong{font-size:.92rem}
+.sandbox-capacity-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sandbox-capability{border:1px solid var(--line);border-radius:9px;background:#fff7ef;padding:.55rem;margin-top:.65rem}
+.sandbox-capability p{font-size:.8rem}
+#sandboxSizes input{width:5rem;min-height:1.7rem;padding:.13rem .27rem}
+#sandboxTimeline .minute{top:30px}
+#sandboxPeak{margin-top:.5rem}
+.sim-event-chart{display:grid;gap:2px;border:1px solid var(--line);border-radius:8px;padding:.65rem .35rem .35rem;background:#fff8f3}
+.sim-event-col{display:grid;justify-items:center;min-width:0}
+.sim-event-bar-area{height:139px;width:100%;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;font-size:.7rem}
+.sim-event-stack{display:flex;flex-direction:column-reverse;width:min(72%,20px);border-radius:4px 4px 0 0;overflow:hidden}
+.sim-event-stack span{min-height:0}
+.sim-event-stack .sim-line-3,.sim-line-3::before{background:#F26522}
+.sim-event-stack .sim-line-4,.sim-line-4::before{background:#046E26}
+.sim-event-stack .sim-line-5,.sim-line-5::before{background:#466084}
+.sim-event-tick{font-size:.68rem;min-height:1.15rem;white-space:nowrap}
+.sim-zoom{display:flex;gap:.3rem;align-items:center}
+.sim-zoom button{padding:.15rem .5rem;min-height:1.8rem}
+@media(max-width:980px){.sandbox-panels{grid-template-columns:1fr}.sandbox-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{#sandboxView .noprint,#whatIfModal{display:none!important}#sandboxView input{background:white;border:0;padding:0}.sim-event-chart{overflow:hidden;print-color-adjust:exact}}
+.sandbox-hpp-column{min-width:0}
+.sandbox-dolav-limits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem .6rem}
+.sandbox-dolav-limits input{min-width:0;width:100%;min-height:1.8rem;padding:.17rem .35rem}
+.sandbox-table th:first-child,.sandbox-table td:first-child{white-space:nowrap}
+.sim-chart-heading,.sim-capacity-heading{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.sim-capacity-heading{justify-content:space-between}
+.sim-over-capacity{color:#a62620}
+.sim-capacity-gauge{height:10px;margin:.45rem 0}
+#sandboxEvents{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:8px;background:#fff8f3}
+.sim-event-axis{flex:0 0 2.2rem;position:sticky;left:0;z-index:2;background:#fff8f3;border-right:1px solid var(--line);color:var(--muted);font-size:.7rem}
+.sim-event-axis span{position:absolute;right:.32rem;transform:translateY(-50%);line-height:1}
+.sim-axis-max{top:19px}.sim-axis-mid{top:79px}.sim-axis-zero{top:139px}
+.sim-event-chart{flex:1 0 auto;position:relative;border:0;border-radius:0;gap:0;padding:0 .2rem .3rem;background:transparent}
+.sim-event-chart::before{content:'';position:absolute;left:0;right:0;top:19px;height:120px;border-block:1px dashed #e7c9b9;pointer-events:none}
+.sim-event-chart::after{content:'';position:absolute;left:0;right:0;top:79px;border-top:1px dashed #e7c9b9;pointer-events:none}
+.sim-event-col{position:relative;z-index:1}
+.sim-event-col:hover,.sim-event-col:focus-visible{background:#f5e1d2a6}
+.sim-event-stack span{flex-basis:0}
+.sim-event-stack span+span{box-shadow:inset 0 -1px #ffffff70}
+.sim-event-dot{width:4px;height:4px;margin-bottom:1px;border-radius:50%;background:#c6a58e}
+.sim-chart-footer{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:.25rem .7rem;margin-top:.5rem}
+.sim-chart-footer .flow-legend{margin:0}
+.sim-chart-footer p{font-size:.76rem}
+@media screen and (min-width:1040px){
+  .top{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand actions switch";gap:.5rem .65rem;padding-inline:clamp(12px,1.5vw,22px)}
+  .top .board-brand{gap:.3rem .55rem;flex-wrap:nowrap}
+  .top .brand{min-width:0}
+  .top .brand strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top .header-actions{flex-wrap:nowrap;gap:.3rem}
+  .top .header-actions button{padding-inline:.65rem;font-size:.83rem;white-space:nowrap}
+  .top .view-switch{white-space:nowrap}
+  .top .brand strong{font-size:1rem}
+  .top .date-pill{padding-inline:.4rem;white-space:nowrap}
+}
+
+@media print{.top{grid-template-columns:1fr;grid-template-areas:"brand"}}
+.priority-sku-field{width:100%;margin-top:.15rem}
+.priority-sku-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.35rem;margin:.65rem 0;max-height:45vh;overflow:auto}
+.priority-sku-choice{padding:.4rem .5rem;border:1px solid var(--line);border-radius:7px;background:#fff8f3;cursor:pointer}
+#priorityModal .modal-actions{gap:.4rem}
+.sandbox-global-speed{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.sandbox-global-speed input{width:4rem;min-height:1.75rem;padding:.12rem .35rem}
+.sandbox-global-speed label{font-size:.77rem;white-space:nowrap}
+
+</style>
+<header class="top">
+<div class="board-brand"><div class="brand"><span class="turmeric-mark" aria-hidden="true"><span class="turmeric-root"></span></span>The Turmeric Co. · Unit 12<strong>Bottling to HPP Planning Workboard</strong></div><span id="planRange" class="date-pill" hidden></span></div>
+<div id="workboardActions" class="header-actions row noprint"><button id="openPaste">Paste plan</button><button id="openSettings">SCADA &amp; stops</button><button id="exportExcel" class="primary" disabled>Export Excel plan</button></div>
+<nav class="view-switch noprint" aria-label="Planning views"><button id="viewWorkboard" aria-pressed="true">Planning Workboard</button><button id="viewSandbox" aria-pressed="false">Hypothetical Sandbox</button></nav>
+</header>
+<main id="workboardView">
+<section id="emptyState">
+<h2>Load a bottling plan</h2>
+<p class="muted">Paste a weekly plan from Excel to see dolav releases, staging and HPP timing.</p>
+<div class="row"><button id="startPaste" class="primary">Paste plan</button><button id="startSample">Load 14 Dec example</button></div>
+</section>
+<dialog class="planner-modal" id="importPlan" aria-labelledby="pasteTitle">
+<div class="modal-head"><h2 id="pasteTitle">Paste the weekly bottling plan</h2><button type="button" data-close="importPlan">Close</button></div>
+<p class="muted">On the dated worksheet, copy columns A to P from the top through the last planned day. Include the weekday rows and their dates in column E. Paste below and select Build plan.</p>
+<textarea id="paste" aria-label="Bottling plan pasted from Excel" spellcheck="false" placeholder="Paste the Excel cells here"></textarea>
+<div class="row"><button class="primary" id="build">Build plan</button><button id="sample">Load 14 Dec example</button></div>
+<div id="errors" class="warn" role="alert" hidden></div>
+</dialog>
+<dialog class="planner-modal wide" id="settingsPanel" aria-labelledby="settingsTitle">
+<div class="modal-head"><h2 id="settingsTitle">SCADA settings &amp; machine stops</h2><button type="button" data-close="settingsPanel">Close</button></div>
+<p class="muted">Set transfer rules, cycle assumptions and planned stops.</p>
+<div class="grid">
+<div class="picker-field"><span>Dolav release</span><button id="transferMode" class="picker-trigger" type="button"></button></div>
+<label>Dolavs per transfer group <input id="group" type="number" min="1" step="1" value="2"></label>
+<label>Time from release to HPP (min) <input id="lag" type="number" min="0" step="1" value="0"></label>
+<label>Default HPP start <input type="time" id="shiftStart" value="11:00"></label>
+<label>Default HPP finish <input type="time" id="shiftEnd" value="19:30"></label>
+<label>Baskets per cycle <input id="perCycle" type="number" min="1" max="5" step="1" value="5"></label>
+<label>Cycle start-to-start (seconds) <input id="pace" type="number" min="1" step="1" value="438"></label>
+<label>Non-vegan clean (min) <input id="clean" type="number" min="0" step="1" value="120"></label>
+<div class="picker-field"><span>Cycle loading</span><button id="loadMode" class="picker-trigger" type="button"></button></div>
+<label>Max gap between mixed arrivals (min) <input id="mixWait" type="number" min="0" max="1440" step="1" value="30"></label>
+</div>
+<div class="row" id="days" aria-label="Default HPP operating days"></div>
+<div class="drawer-stops"><h3>Planned breaks &amp; cleans</h3>
+<p class="muted">Add or remove blocks under Daily Flow. They appear here automatically.</p>
+<div id="drawerBlocks" class="block-chips"></div>
+</div>
+
+<div class="scroll"><table><thead><tr><th>Size</th><th>Bottles per dolav</th><th>Bottles per basket</th><th>SCADA inferred dolavs</th><th>SCADA bottles per dolav</th><th>SCADA bottles per basket</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p id="basis" class="muted"></p>
+<div id="settingsError" class="warn" role="alert" hidden></div><div class="modal-actions"><button class="primary" id="applySettings">Apply settings</button></div>
+</dialog>
+<div id="results" hidden>
+<input id="order" type="hidden" value="manual">
+
+<div id="workboardCards" class="workboard-cards">
+<div id="workboardMetrics"></div>
+<div class="board-card scope-mode"><div class="picker-field"><span>Scheduling mode</span><button id="quickOrder" class="picker-trigger" type="button"></button></div><div class="picker-field priority-sku-field"><span>Priority SKUs</span><button id="prioritySku" class="picker-trigger" type="button" aria-haspopup="dialog">None</button></div><p id="quickBasis" class="muted"></p></div>
+</div>
+<section id="visuals">
+<div class="report-head">
+<div><h2 id="pageTitle">Bottling release plan</h2><p id="pageCaption" class="muted"></p></div>
+<div class="row noprint"><button id="prevWeek" aria-label="Previous week" hidden>←</button><button id="nextWeek" aria-label="Next week" hidden>→</button><button id="editHours" aria-pressed="false">Edit shift hours</button><button id="applyHours" class="primary" hidden>Apply hours</button><button id="cancelHours" hidden>Cancel</button></div>
+</div>
+<div id="weekChart" class="week-chart"></div>
+<p class="muted" id="chartNote"></p><p class="warn" id="hoursError" role="alert" hidden></p>
+</section>
+<section class="daily-board">
+<div class="report-head timeline-head"><div><h3 id="timelineTitle">Daily timeline</h3><div class="day-facts" id="dayFacts"></div></div><div class="row noprint"><div id="dailyShift" class="daily-shift"></div><button id="tryEarlier" aria-haspopup="dialog">What-if hours</button><button id="sendSandbox">Send day to Sandbox</button><button id="arrivalInterval" class="picker-trigger" type="button">30 min</button></div></div>
+<p id="dailyHoursError" class="warn" role="alert" hidden></p>
+<input id="timelineDate" type="hidden">
+<div class="board-checks" id="boardChecks" hidden></div>
+<div class="break-bar" aria-labelledby="breaksHeading">
+<div class="break-bar-top">
+<div class="break-bar-heading">
+<h4 id="breaksHeading">Breaks &amp; Cleaning</h4>
+<span id="breaksSummaryPill" class="break-summary-pill" aria-live="polite">No stops today</span>
+</div>
+<div class="break-bar-controls noprint">
+<input id="blockType" type="hidden" value="break">
+<div class="break-segment" role="group" aria-label="Stop type">
+<button type="button" id="chooseBreak" aria-pressed="true">Break</button>
+<button type="button" id="chooseClean" aria-pressed="false">Clean</button>
+</div>
+<div class="break-time-pill" role="group" aria-label="Stop time">
+<input id="blockStart" type="time" aria-label="Start time">
+<span aria-hidden="true">–</span>
+<input id="blockFinish" type="time" aria-label="Finish time">
+</div>
+<input id="blockScope" type="hidden" value="date">
+<div class="break-segment" role="group" aria-label="Stop scope">
+<button type="button" id="chooseThisDay" aria-pressed="true">This day</button>
+<button type="button" id="chooseDaily" aria-pressed="false">Daily</button>
+</div>
+<button id="addBlock" class="primary" type="button">+ Add</button>
+</div>
+</div>
+<div id="activeBlocks" class="break-block-list"></div>
+<p id="breakError" class="warn" role="alert" hidden></p>
+</div>
+<div class="scroll" id="timeline"></div>
+<div id="timelineLegend" class="flow-legend"></div>
+<p class="muted" id="queueCaption" hidden></p>
+</section>
+<section class="workbench" id="workbench" aria-label="Operations workbench">
+<div class="workbench-head">
+<div class="workbench-tabs" role="tablist" aria-label="Workbench view">
+<button id="tabPacking" role="tab" aria-selected="true" aria-controls="packingPanel" data-tab="packing">Cycle &amp; Basket Packing</button>
+<button id="tabRuns" role="tab" aria-selected="false" aria-controls="runsPanel" tabindex="-1" data-tab="runs">Bottling Runs &amp; Order</button>
+<button id="tabArrivals" role="tab" aria-selected="false" aria-controls="arrivalsPanel" tabindex="-1" data-tab="arrivals">Dolav Arrivals</button>
+<button id="tabIntervals" role="tab" aria-selected="false" aria-controls="intervalPanel" tabindex="-1" data-tab="intervals">Arrivals by Interval</button>
+</div>
+<div class="row"><span id="workbenchDate"></span><button type="button" id="scopeDays" aria-pressed="false">Show all days</button><button id="download">Download CSV</button></div>
+</div>
+<div id="packingPanel" role="tabpanel" aria-labelledby="tabPacking">
+<p class="muted" id="packingCaption"></p><div id="packingCards" class="packing-cards"></div>
+</div>
+<div id="runsPanel" role="tabpanel" aria-labelledby="tabRuns" hidden>
+<div class="report-head"><p class="muted">Use ↑ and ↓ to set priority. Claim changes recalculate immediately.</p><button id="applyOrder" class="primary">Apply running order</button></div>
+<div id="orderError" class="warn" role="alert" hidden></div><div class="scroll" id="runsTable"></div>
+</div>
+<div id="arrivalsPanel" role="tabpanel" aria-labelledby="tabArrivals" hidden><div class="scroll" id="arrivalsTable"></div></div>
+<div id="intervalPanel" role="tabpanel" aria-labelledby="tabIntervals" hidden><div class="scroll" id="arrivalBreakdown"></div></div>
+</section>
+</div>
+</main>
+<main id="sandboxView" hidden>
+<section class="sandbox-heading report-head"><div><h2>HPP Hypothetical Sandbox</h2><p id="sandboxSource" class="muted"></p></div>
+<div class="row noprint"><button id="sandboxClear">Clear quantities</button><button id="sandboxBaseline" class="primary">Load 31k baseline</button></div></section>
+<div id="sandboxKpis" class="sandbox-kpis"></div>
+<div class="sandbox-panels">
+<section><div class="report-head"><h2>Bottling Plan &amp; Speed What-If</h2><label class="noprint">Bottling start<input id="simStart" type="time" value="07:00"></label></div>
+<div id="sandboxPresets" class="row noprint"><button id="preset31">31k 420ml</button><button id="preset50">50k Mixed</button><button id="presetPush">3-Line Push (+15%)</button>
+<div class="sandbox-global-speed"><label class="inline" for="simAllSpeed">All lines +% <input id="simAllSpeed" type="text" inputmode="decimal" value="15"></label><button id="applyAllSpeed" type="button">Apply to all</button></div>
+</div>
+<p id="allSpeedError" class="warn" role="alert" hidden></p>
+<div class="scroll"><table class="sandbox-table"><thead><tr><th>Line</th><th>Size</th><th>Plan Qty</th><th>Base BPM</th><th>Speed +%</th><th>Eff. BPM</th><th>Dolavs</th><th>Min / Dolav</th><th>Flow Time</th></tr></thead><tbody id="sandboxRows"></tbody></table></div>
+<div id="sandboxLineCards" class="sandbox-line-cards"></div></section>
+<div class="sandbox-hpp-column">
+<section><h2>HPP Capability &amp; Forecast</h2>
+<div class="grid sandbox-capacity-controls noprint">
+<label>Time / cycle (min)<input id="simPace" type="number" min="0.1" max="120" step="0.1" value="7.3"></label>
+<label>Operational loss %<input id="simLoss" type="number" min="0" max="100" step="1" value="20"></label>
+
+<label>Machine operational hours<input id="simNet" type="number" min="0" max="24" step="0.25" value="6" aria-describedby="simHoursHelp"></label>
+<label>HPP start time<input id="simOpen" type="time" value="11:00"></label>
+</div>
+
+<p id="simHoursHelp" class="muted">Enter the time available after start-up, breaks and cleaning. The timeline uses HPP start plus these hours, with any imported downtime shown separately.</p>
+<div id="sandboxCapability" class="sandbox-capability"></div>
+<div class="scroll"><table><thead><tr><th>Size</th><th>Btl / Bskt</th><th>Bottles</th><th>Cycles</th></tr></thead><tbody id="sandboxSizes"></tbody></table></div>
+</section>
+<section class="sandbox-dolav-box" aria-labelledby="sandboxDolavHeading">
+<h2 id="sandboxDolavHeading">Bottles Per Dolav</h2>
+<div id="sandboxDolavLimits" class="sandbox-dolav-limits"></div>
+</section>
+</div>
+</div>
+<section class="daily-board">
+<div class="report-head"><div><h2>Simulated Daily Flow &amp; Staging Queue</h2><p id="sandboxFlowNote" class="muted"></p></div></div>
+<p id="sandboxError" class="warn" role="alert" hidden></p>
+<div id="sandboxTimeline" class="scroll"></div>
+<p id="sandboxPeak" class="muted"></p></section>
+<section><div class="report-head"><div><div class="sim-chart-heading"><h2 id="sandboxEventTitle">12-Hour Simulated Dolav Event Flow</h2><span id="sandboxEventPeak" class="break-summary-pill">Peak: 0 / 15m</span></div><p id="sandboxEventNote" class="muted"></p></div>
+<div class="row noprint"><label>Interval<select id="simInterval"><option value="5">5 min</option><option value="10">10 min</option><option value="15" selected>15 min</option><option value="30">30 min</option><option value="60">60 min</option></select></label><div class="sim-zoom"><button id="simZoomOut" aria-label="Zoom out">−</button><span id="simZoomLabel">100%</span><button id="simZoomIn" aria-label="Zoom in">+</button></div></div></div>
+<div id="sandboxEvents" class="scroll" tabindex="0" role="region" aria-labelledby="sandboxEventTitle"></div>
+<div class="sim-chart-footer"><div class="flow-legend"><span class="legend-swatch sim-line-3">Line 3</span><span class="legend-swatch sim-line-4">Line 4</span><span class="legend-swatch sim-line-5">Line 5</span></div><p id="sandboxEventDetail" class="muted">Hover over a slot for arrival times and line counts.</p></div></section>
+</main>
+<dialog class="planner-modal" id="whatIfModal" aria-labelledby="whatIfTitle">
+<div class="modal-head"><h2 id="whatIfTitle">What-if HPP hours</h2><button type="button" data-close="whatIfModal">Close</button></div>
+<p id="whatIfDay" class="muted"></p>
+<div class="row whatif-presets">
+<button id="testStart08">Start 08:00</button><button id="testStart09">Start 09:00</button><button id="testFinish1730">Finish 17:30</button><button id="testFinish16">Finish 16:00</button><button id="testExtended">Extended 08:00–21:00</button></div>
+<div class="row whatif-fields"><label>What-if open<input id="whatIfOpen" type="time"></label><label>What-if close<input id="whatIfClose" type="time"></label>
+<div class="break-segment" role="group" aria-label="What-if scope"><button id="whatIfDayScope" aria-pressed="true">This day</button><button id="whatIfWeekScope" aria-pressed="false">All weekdays</button></div></div>
+<p id="whatIfDuration" class="break-summary-pill" aria-live="polite"></p>
+<div id="whatIfError" class="warn" role="alert" hidden></div>
+<div class="modal-actions whatif-actions"><button id="whatIfReset">Reset what-if</button><button id="whatIfApply">Apply what-if</button><button id="whatIfCommit" class="primary">Commit to saved hours</button></div>
+</dialog>
+<dialog class="planner-modal" id="checksModal" aria-labelledby="checksTitle">
+<div class="modal-head"><h2 id="checksTitle">Plan checks</h2><button type="button" data-close="checksModal">Close</button></div>
+<ul id="checksList"></ul>
+</dialog>
+<dialog class="planner-modal" id="missingBpmModal" aria-labelledby="missingBpmTitle">
+<div class="modal-head"><h2 id="missingBpmTitle">Enter missing Target BPM</h2><button type="button" data-close="missingBpmModal">Close</button></div>
+<p class="muted">These runs are excluded from the forecast until you enter a speed. Your entries are saved with the pasted plan.</p>
+<div class="grid" id="missingBpmRows"></div>
+<p class="warn" id="missingBpmError" role="alert" hidden></p>
+<div class="modal-actions"><button type="button" class="primary" id="applyMissingBpm">Apply BPM and recalculate</button></div>
+</dialog>
+<dialog class="planner-modal wide" id="carryoverModal" aria-labelledby="carryoverTitle">
+<div class="modal-head"><h2 id="carryoverTitle">Dolav carryover</h2><button type="button" data-close="carryoverModal">Close</button></div>
+<p id="carryoverBasis" class="muted"></p>
+<div class="scroll" id="carryoverList"></div>
+</dialog>
+<dialog class="planner-modal" id="priorityModal" aria-labelledby="priorityTitle">
+<div class="modal-head"><h2 id="priorityTitle">Priority SKUs</h2><button type="button" data-close="priorityModal">Close</button></div>
+<p class="muted">Select the SKUs to prioritise. Each selection gets equal priority when ready for an eligible cycle.</p>
+<div id="prioritySkuList" class="priority-sku-list"></div>
+<div id="prioritySkuError" class="warn" role="alert" hidden></div>
+<div class="modal-actions"><button id="clearPrioritySkus" type="button">Clear all</button><button id="applyPrioritySkus" type="button" class="primary">Apply priorities</button></div>
+</dialog>
+<dialog class="planner-modal wide" id="claimsModal" aria-labelledby="claimsTitle">
+<div class="modal-head"><h2 id="claimsTitle">Resolve product claims</h2><button type="button" data-close="claimsModal">Close</button></div>
+<p class="muted">Set the claim for each run you can confirm. Any run left as Check claim stays pending.</p>
+<div class="scroll" id="claimReview"></div>
+<div id="claimError" class="warn" role="alert" hidden></div>
+<div class="modal-actions"><button id="applyClaims" class="primary" type="button" disabled>Apply claims</button></div>
+</dialog>
+<dialog class="planner-modal choice-modal" id="choiceModal" aria-labelledby="choiceTitle">
+<div class="modal-head"><h2 id="choiceTitle">Choose an option</h2><button type="button" data-close="choiceModal">Close</button></div>
+<div id="choiceList" class="choice-list"></div>
+</dialog>
+<script id="seed" type="application/json">{"stats": {"60": {"groups": 161, "ratio": 551.3, "dolav": 4444}, "250": {"groups": 16, "ratio": 145.3, "dolav": 1197}, "420": {"groups": 321, "ratio": 95.6, "dolav": 767}, "750": {"groups": 18, "ratio": 59.2, "dolav": 464}}, "timing": {"cycles": 1915, "batchSeconds": 377, "paceSeconds": 438.0, "gaps": 1524, "basketsPerCycle": 5}, "example": "\tWeek commencing\t\t\t14/12/2026\n\n\tMonday\t\t\t14/12/2026\nWeek\tLine\tProd OP\tLead op\tStart time\tFinish time\tProduct Code\tClaim\tBatch\tBBD\tVolume\tPressing Date:\tIBC's\tTarget BPM\tHours to bottle volume\tBottling hours\n\tLine 3\t\t\t08:00:00\t10:05:00\t01-BEE-60\tVegan\t\t14/04/1900\t5000\t\t0.3875\t40\t2.0833333333333335\t02:05:00\n\tLine 3\t\t\t10:35:00\t14:45:00\t01-GIN-60\tVegan\t\t14/04/1900\t10000\t\t0.775\t40\t4.166666666666667\t04:10:00\n\n\tLine 4\t\t\t08:00:00\t10:05:00\t01-BEE-60\tVegan\t\t14/04/1900\t5000\t\t0.3875\t40\t2.0833333333333335\t02:05:00\n\tLine 4\t\t\t10:35:00\t14:45:00\t01-GIN-60\tVegan\t\t14/04/1900\t10000\t\t0.775\t40\t4.166666666666667\t04:10:00\n\tLine 4\t\t\t15:45:00\t16:37:00\t01-TSIS-60\tVegan\t\t28/02/1900\t2000\t\t1.525\t38\t0.8771929824561403\t00:52:00\n\n\n\n\n\n\n\n\n\tTotal\t\t\t\t\t\t\t\t\t32000\t\t3.85\t\t13.37719298245614\t13:22:00\n\n\tTuesday\t\t\t15/12/2026\n\tLine\tProd OP\tLead op\tStart time\tFinish time\tProduct Code\tClaim\tBatch\tBBD\tVolume Planned\tPressing Date:\tIBC's\tTarget BPM\tHours to bottle volume\tBottling hours\n\tLine 5\t\t\t07:00:00\t11:32:00\t01-RHP-750\tVegan\t\t28/02/1900\t6000\t\t5.90625\t22\t4.545454545454546\t04:32:00\n\tLine 5\t\t\t12:02:00\t16:34:00\t01-RHL-750\tVegan\t\t28/02/1900\t6000\t\t5.90625\t22\t4.545454545454546\t04:32:00\n\n\tLine 4\t\t\t07:00:00\t12:42:00\t01-TSIS-60\tVegan\t\t28/02/1900\t13000\t\t9.9125\t38\t5.701754385964913\t05:42:00\n\tLine 4\t\t\t13:12:00\t16:16:00\t01-TSGS-60\tBovine\t\t28/02/1900\t7000\t\t5.3375\t38\t3.0701754385964914\t03:04:00\n\n\tLine 3\t\t\t07:00:00\t16:31:00\t01-RHP-250\tVegan\t\t28/02/1900\t16000\t\t5.3\t28\t9.523809523809524\t09:31:00\n\n\n\n\n\n\n\tTotal\t\t\t\t\t\t\t\t\t48000\t\t32.3625\t\t27.386648439280023\t01/01/1900\n\n\tWednesday\t\t\t16/12/2026\n\tLine\tProd OP\tLead op\tStart time\tFinish time\tProduct Code\tClaim\tBatch\tBBD\tVolume Planned\tPressing Date:\tIBC's\tTarget BPM\tHours to bottle volume\tBottling hours\n\tLine 4\t\t\t07:00:00\t14:30:00\t01-ORI-60\tVegan\t\t14/04/1900\t18000\t\t1.395\t40\t7.5\t07:30:00\n\tLine 4\t\t\t15:00:00\t16:40:00\t01-VITC-60\tVegan\t\t14/04/1900\t4000\t\t0.31\t40\t1.6666666666666667\t01:40:00\n\n\tLine 5\t\t\t07:00:00\t15:46:00\t01-RHL-250\tVegan\t\t28/02/1900\t20000\t\t6.625\t38\t8.771929824561404\t08:46:00\n\n\tLine 3\t\t\t07:00:00\t09:22:00\t01-RHP-250\tVegan\t\t28/02/1900\t4000\t\t1.325\t28\t2.380952380952381\t02:22:00\n\tLine 3\t\t\t10:52:00\t11:17:00\t01-COL-420\tVegan\t\t14/04/1900\t500\t\t0.275\t20\t0.4166666666666667\t00:25:00\n\tLine 3\t\t\t11:47:00\t15:57:00\t01-XGIN-420\tVegan\t\t14/04/1900\t5000\t\t2.75\t20\t4.166666666666667\t04:10:00\n\n\n\n\n\n\tTotal\t\t\t\t\t\t\t\t\t51500\t\t12.68\t\t24.902882205513784\t01/01/1900\n\n\tThursday\t\t\t17/12/2026\n\tLine\tProd OP\tLead op\tStart time\tFinish time\tProduct Code\tClaim\tBatch\tBBD\tVolume Planned\tPressing Date:\tIBC's\tTarget BPM\tHours to bottle volume\tBottling hours\n\tLine 5\t\t\t07:00:00\t11:24:00\t01-GIN-420\tVegan\t\t14/04/1900\t9000\t\t4.95\t34\t4.411764705882353\t04:24:00\n\tLine 5\t\t\t11:54:00\t13:07:00\t01-JSID-420\t0\t\t28/02/1900\t2500\t\t1.375\t34\t1.2254901960784315\t01:13:00\n\tLine 5\t\t\t13:37:00\t15:19:00\t01-JSGD-420\t0\t\t28/02/1900\t3500\t\t1.925\t34\t1.7156862745098038\t01:42:00\n\tLine 5\t\t\t15:49:00\t17:46:00\t01-JSCD-420\tBovine\t\t28/02/1900\t4000\t\t2.2\t34\t1.9607843137254901\t01:57:00\n\n\tLine 3\t\t\t07:00:00\t11:10:00\t01-GIN-420\tVegan\t\t14/04/1900\t5000\t\t2.75\t20\t4.166666666666667\t04:10:00\n\tLine 3\t\t\t11:40:00\t12:30:00\t01-ORI-420\tVegan\t\t14/04/1900\t1000\t\t0.55\t20\t0.8333333333333334\t00:50:00\n\tLine 3\t\t\t13:00:00\t17:10:00\t01-VITC-420\tVegan\t\t14/04/1900\t5000\t\t2.75\t20\t4.166666666666667\t04:10:00\n\n\tLine 4\t\t\t07:00:00\t11:35:00\t01-VITC-60\tVegan\t\t14/04/1900\t11000\t\t0.8525\t40\t4.583333333333333\t04:35:00\n\n\n\n\tTotal\t\t\t\t\t\t\t\t\t32000\t\t12.4025\t\t18.651960784313726\t18:37:00\n\n\tFriday\t\t\t18/12/2026\n\tLine\tProd OP\tLead op\tStart time\tFinish time\tProduct Code\tClaim\tBatch\tBBD\tVolume Planned\tPressing Date:\tIBC's\tTarget BPM\tHours to bottle volume\tBottling hours\n\n\n\n\n\n\n\n\n\n\n\n\n\n\tTotal\t\t\t\t\t\t\t\t\t0\t\t0\t\t0\t00:00:00"}</script>
+<script>
+'use strict';
+const MIN = 60_000;
+const DAY = 24 * 60 * MIN;
+const dayOf=t=>Math.floor(t/DAY)*DAY;
+const sizes = [60, 250, 420, 750];
+const fmtNumber = new Intl.NumberFormat('en-GB');
+function dateValue(text) {
+  const s = text.trim().replace(/^[A-Za-z]+,?\s+/, '').split(' ')[0];
+  const dmy = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2}|\d{4})$/);
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  let y, m, d;
+  if (dmy) { d=+dmy[1]; m=+dmy[2]; y=+dmy[3]; if(y<100)y+=2000; }
+  else if (iso) { y=+iso[1]; m=+iso[2]; d=+iso[3]; }
+  else if (Number(s)>=40000 && Number(s)<80000) return Date.UTC(1899,11,30)+Math.floor(Number(s))*DAY;
+  else return null;
+  const ms=Date.UTC(y,m-1,d);
+  return new Date(ms).getUTCDate()===d && new Date(ms).getUTCMonth()===m-1 ? ms : null;
+}
+function timeValue(s) {
+  const match = s.trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+  if (!match) {
+    const n=Number(s);
+    return s.trim() && Number.isFinite(n) && n>=0 && n<1 ? Math.round(n*1440*60)/60 : null;
+  }
+  let hour=+match[1];
+  if(match[4]) {
+    if(hour<1 || hour>12)return null;
+    hour=hour%12+(match[4].toUpperCase()==='PM'?12:0);
+  }
+  return hour<24 && +match[2]<60 && +(match[3]||0)<60 ? hour*60 + +match[2] + +(match[3]||0)/60 : null;
+}
+function tsvRows(text) {
+  const rows=[[]];
+  let cell='', quoted=false;
+  const input=text.replace(/\r\n?/g,'\n').replace(/^\uFEFF/,'')+'\n';
+  for(let i=0;i<input.length;i++) {
+    const c=input[i];
+    if(c==='"' && quoted && input[i+1]==='"') { cell+='"'; i++; }
+    else if(c==='"' && (quoted || !cell)) quoted=!quoted;
+    else if(!quoted && (c==='\t' || c==='\n')) {
+      rows.at(-1).push(cell.trim());
+      cell='';
+      if(c==='\n')rows.push([]);
+    } else cell+=c;
+  }
+  return rows;
+}
+function readPlan(value, changes=new Map()) {
+  const runs=[], notes=[], omitted=[], planDays=[], planTotals=new Map();
+  let day=null;
+  tsvRows(value).forEach((a,index) => {
+    const row=index+1;
+    const label=a[1]||'';
+    if (/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i.test(label)) {
+      day=dateValue(a[4]||'');
+      if(day===null) notes.push('Pasted row '+row+' has an unreadable day date.');
+      else planDays.push(day);
+      return;
+    }
+    if (/^Total$/i.test(label) && day!==null && /^\d[\d, ]*$/.test(a[10]||'')) {
+      planTotals.set(day,Number(a[10].replace(/[, ]/g,'')));
+      return;
+    }
+    if (!/^Line\s*\d+$/i.test(label)) return;
+    const sku=a[6]||'';
+    const qty=Number((a[10]||'').replace(/[,\s]/g,''));
+    if ((!sku || sku==='0') && (!qty || !a[10])) return;
+    if ((!a[10] || qty===0) && sku) return;
+    const pastedBpm=Number((a[13]||'').replace(/[,\s]/g,''));
+    const speedOverride=changes.get(row)?.bpm;
+    const validPastedBpm=Number.isFinite(pastedBpm)&&pastedBpm>0;
+    const bpm=validPastedBpm?pastedBpm:speedOverride;
+    const start=timeValue(a[4]||'');
+    const finish=timeValue(a[5]||'');
+    const size=+(sku.match(/(?:^|[-\s])(60|250|420|750)(?:\s*ml)?$/i)||[])[1];
+    const missing=[];
+    if(day===null)missing.push('day date');
+    if(start===null)missing.push('start time');
+    if(!Number.isSafeInteger(qty)||qty<=0||qty>1_000_000)missing.push('planned bottle count in K');
+    if(!Number.isFinite(bpm)||bpm<=0)missing.push('Target BPM in N');
+    if(!sizes.includes(size))missing.push('product code ending in a supported bottle size');
+    if(missing.length) {
+      omitted.push({row,sku,qty,day,line:label,missingBpm:missing.length===1&&missing[0]==='Target BPM in N'});
+      notes.push('Pasted row '+row+' ('+(sku||label)+') needs '+missing.join(', ')+'.');
+      return;
+    }
+    if(!validPastedBpm)notes.push('Pasted row '+row+' ('+sku+') uses a planner entry of '+bpm+' BPM.');
+    const startAt=day+start*MIN;
+    const finishAt=finish===null?null:day+(finish<start?finish+1440:finish)*MIN;
+    if(finishAt!==null && Math.abs(finishAt-startAt-qty/bpm*MIN)>2*MIN)notes.push('Pasted row '+row+' ('+sku+'): Start + Volume ÷ Target BPM differs from the plan finish by over 2 min.');
+    const claim=a[7]==='0'?'':a[7]||'';
+    const kind=!claim||/^(vegan|suitable for vegans)$/i.test(claim)?'vegan':/bovine|marine|collagen|non[ -]?vegan|meat|fish/i.test(claim)?'nonvegan':'unknown';
+    const batch=a[8] && a[8]!=='0'?a[8]:'';
+    runs.push({row,day,line:'Line '+(label.match(/\d+/)||[])[0],sku,qty,bpm,size,startAt,finishAt,claim,kind,batch,pressing:dateValue(a[11]||'')});
+  });
+  const byLine=Map.groupBy ? Map.groupBy(runs,r=>r.line) : runs.reduce((m,r)=>m.set(r.line,[...(m.get(r.line)||[]),r]),new Map());
+  for(const [line, items] of byLine) {
+    let last=null;
+    for(const item of [...items].sort((a,b)=>a.startAt-b.startAt)) {
+      if(last && item.startAt<last.end-2*MIN)notes.push(line+' has overlapping runs at pasted rows '+last.row+' and '+item.row+'.');
+      const end=item.startAt+item.qty/item.bpm*MIN;
+      if(!last || end>last.end)last={row:item.row,end};
+    }
+  }
+  for(const [date,total] of planTotals) {
+    const counted=runs.filter(r=>r.day===date).reduce((sum,r)=>sum+r.qty,0);
+    if(counted!==total) {
+      const label=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'}).format(date);
+      notes.push(label+' has '+fmtNumber.format(counted)+' bottles across usable run rows and '+fmtNumber.format(total)+' in the bottling plan Total row.');
+    }
+  }
+  return {runs,notes,omitted,planDays};
+}
+function build(runs, cfg) {
+  const dolavs=[], jobs=[], trips=[], tails=[];
+  for (const run of runs) {
+    const cap=cfg.cap[run.size];
+    const basket=cfg.basket[run.size];
+    const items=[];
+    let filled=0;
+    for(let left=run.qty;left>0;) {
+      const qty=Math.min(cap,left);
+      left-=qty;
+      filled+=qty;
+      const ready=run.startAt+Math.ceil(filled/run.bpm*60)*1000;
+      const d={run,id:'R'+run.row+'.'+(items.length+1),qty,ready,part:qty<cap,release:null,arrival:null,finish:null,baskets:Math.ceil(qty/basket),completed:0};
+      items.push(d);
+      dolavs.push(d);
+    }
+    const group=cfg.transferMode==='run'?items.length:cfg.transferMode==='group'?cfg.group:1;
+    for(let i=0;i<items.length;i+=group) {
+      const batch=items.slice(i,i+group);
+      trips.push(batch);
+      const release=batch.at(-1).ready;
+      batch.forEach(d=>{d.release=release;d.arrival=release+cfg.lag*MIN;});
+    }
+    let cycle=[], quantities=[];
+    for (const d of items) {
+      for(let b=0;b<d.baskets;b++) {
+        cycle.push(d);
+        quantities.push(Math.min(basket,d.qty-b*basket));
+        if(cycle.length===cfg.perCycle) {
+          jobs.push(makeJob(cycle,quantities));
+          cycle=[];
+          quantities=[];
+        }
+      }
+      if(cfg.loadMode==='dolav' && cycle.length) {
+        jobs.push(makeJob(cycle,quantities));
+        cycle=[];
+        quantities=[];
+      }
+    }
+    if(cycle.length) {
+      const job=makeJob(cycle,quantities);
+      if(cfg.loadMode==='mixed' && run.kind==='vegan')tails.push(job);
+      else jobs.push(job);
+    }
+  }
+  if(cfg.order==='sku') {
+    const bySku=new Map();
+    for(const job of tails) {
+      const sku=job.run.sku;
+      if(!bySku.has(sku))bySku.set(sku,[]);
+      bySku.get(sku).push(job);
+    }
+    for(const loads of bySku.values())jobs.push(...mixTails(loads,cfg));
+  } else jobs.push(...mixTails(tails,cfg));
+  return {dolavs:dolavs.sort((a,b)=>a.arrival-b.arrival||a.run.row-b.run.row),jobs,trips};
+}
+function mixTails(tails,cfg) {
+  const mixed=[];
+  let loads=[], quantities=[], earliest=null;
+  function flush() {
+    if(loads.length)mixed.push(makeJob(loads,quantities));
+    loads=[]; quantities=[]; earliest=null;
+  }
+  for(const tail of tails.sort((a,b)=>a.ready-b.ready||a.run.row-b.run.row)) {
+    if(earliest!==null && (dayOf(earliest)!==dayOf(tail.ready)||tail.ready-earliest>cfg.mixWait*MIN))flush();
+    tail.loads.forEach((d,i)=>{
+      if(earliest===null)earliest=tail.ready;
+      loads.push(d);
+      quantities.push(tail.quantities[i]);
+      if(loads.length===cfg.perCycle)flush();
+    });
+  }
+  flush();
+  return mixed;
+}
+function makeJob(loads,quantities) {
+  const allocation=new Map();
+  loads.forEach((d,i)=>{
+    const part=allocation.get(d.run)||{run:d.run,dolavs:new Set(),units:0,baskets:0};
+    part.units+=quantities[i];
+    part.baskets++;
+    part.dolavs.add(d);
+    allocation.set(d.run,part);
+  });
+  const parts=[...allocation.values()];
+  parts.forEach(part=>part.share=part.baskets/loads.length);
+  return {run:loads[0].run,loads,quantities,parts,units:parts.reduce((sum,p)=>sum+p.units,0),
+    ready:Math.max(...loads.map(d=>d.arrival)),start:null,end:null};
+}
+const skuLabel=j=>[...new Set(j.parts.map(p=>p.run.sku))].join(' + ');
+const shared=j=>j.parts.length>1;
+const batchLabel=j=>shared(j)?j.parts.map(p=>p.run.sku+' '+(p.run.batch||'—')).join(' / '):j.run.batch||'—';
+const priorityOf=j=>Math.max(...j.parts.map(p=>p.run.priority));
+const roundShare=n=>Math.round(n*1000)/1000;
+function slot(start,duration,end,blocks) {
+  let t=start;
+  for(const [left,right] of blocks) {
+    if(t<right && t+duration>left)t=right;
+  }
+  return t+duration<=end ? t : null;
+}
+function defaultShift(day,cfg) {
+  return cfg.days.includes(new Date(day).getUTCDay())?{start:cfg.shiftStart,end:cfg.shiftEnd}:null;
+}
+function shiftFor(day,cfg) {
+  return cfg.shifts?.has(day)?cfg.shifts.get(day):defaultShift(day,cfg);
+}
+function machineMinutes(day,cfg) {
+  const shift=shiftFor(day,cfg);
+  if(!shift)return 0;
+  const intervals=cfg.blocks.filter(b=>b.day===null||b.day===day)
+    .map(b=>[Math.max(shift.start,b.start),Math.min(shift.end,b.end)])
+    .filter(([start,end])=>start<end).sort((a,b)=>a[0]-b[0]);
+  let stopped=0, last=shift.start;
+  for(const [start,end] of intervals) {
+    if(end>last)stopped+=end-Math.max(start,last);
+    last=Math.max(last,end);
+  }
+  return shift.end-shift.start-stopped;
+}
+const arrivalSlot=(t,interval)=>Math.floor(t/(interval*MIN))*interval*MIN;
+function arrivalIntervals(dolavs,interval,time=d=>d.arrival) {
+  const groups=new Map();
+  for(const d of dolavs) {
+    const slot=arrivalSlot(time(d),interval);
+    if(!groups.has(slot))groups.set(slot,[]);
+    groups.get(slot).push(d);
+  }
+  return [...groups.entries()].sort((a,b)=>a[0]-b[0]);
+}
+function skuReadyTimes(pending,day) {
+  const times=new Map();
+  for(const job of pending) {
+    if(job.run.day>day)continue;
+    const key=job.run.kind+'|'+job.run.sku;
+    times.set(key,Math.max(times.get(key)??-Infinity,job.ready));
+  }
+  return times;
+}
+function nextSkuCycle(pending,kind,cursor,cycleAt,currentSku,readyTimes) {
+  const first=pending.find(job=>job.run.kind===kind&&cycleAt(job,cursor)!==null);
+  if(!first)return null;
+  const start=cycleAt(first,cursor);
+  let choice=first,completedSku=null,firstArrival=Infinity;
+  // The queue is ordered by readiness. Only consider alternatives that can use the earliest slot.
+  for(const job of pending) {
+    if(job.ready>start)break;
+    if(job.run.kind!==kind||cycleAt(job,cursor)!==start)continue;
+    const sku=job.run.sku;
+    if(sku===currentSku)return job;
+    if(currentSku) {
+      if(!completedSku&&(readyTimes.get(kind+'|'+sku)??Infinity)<=start)completedSku=job;
+    } else {
+      const arrives=job.loads.reduce((earliest,d)=>Math.min(earliest,d.arrival),job.ready);
+      if(arrives<firstArrival){choice=job;firstArrival=arrives;}
+    }
+  }
+  return completedSku||choice;
+}
+function schedule(model,cfg) {
+  const queue=model.jobs.sort((a,b)=>a.ready-b.ready||a.run.row-b.run.row);
+  const cleans=[], scheduled=[];
+  if(!queue.length || cfg.order==='manual')return {cleans,scheduled,cleanOutstanding:false};
+  const first=dayOf(queue[0].ready);
+  const last=dayOf(queue.at(-1).ready)+21*DAY;
+  const pace=cfg.pace*1000, cleanTime=cfg.clean*MIN;
+  let pending=queue.filter(j=>j.run.kind!=='unknown');
+  let dirtySince=null;
+  let remainingCycles=cfg.maxCycles??Infinity;
+  const revisionOrder=(a,b)=>priorityOf(a)-priorityOf(b)||a.ready-b.ready||a.run.row-b.run.row;
+  if(cfg.order==='priority')pending.sort(revisionOrder);
+  const bySku=cfg.order==='sku';
+  const priorities=new Set(cfg.prioritySkus);
+  const isPriority=job=>job.parts.some(part=>priorities.has(part.run.sku));
+  for(let day=first;day<=last&&((remainingCycles>0&&pending.length)||dirtySince!==null);day+=DAY) {
+    const shift=shiftFor(day,cfg);
+    if(!shift)continue;
+    const stop=day+shift.end*MIN;
+    const blocks=cfg.blocks.filter(b=>b.day===null||b.day===day)
+      .map(b=>[day+b.start*MIN,day+b.end*MIN]).sort((a,b)=>a[0]-b[0]);
+    let cursor=day+shift.start*MIN;
+    let nonveganToday=false;
+    const cycleAt=(j,from)=>slot(Math.max(from,j.ready),pace,stop,blocks);
+    const readyTimes=bySku?skuReadyTimes(pending,day):null;
+    let active=null;
+    function nextCycle(kind) {
+      const next=bySku
+        ?nextSkuCycle(pending,kind,cursor,cycleAt,active?.kind===kind?active.sku:null,readyTimes)
+        :pending.find(j=>j.run.kind===kind&&cycleAt(j,cursor)!==null);
+      if(!next||!priorities.size)return next;
+      // Give the priority SKU an available slot, without holding an earlier slot open for it.
+      let best=cycleAt(next,cursor),priority=isPriority(next)?next:null;
+      for(const job of pending) {
+        if(job.run.kind!==kind||!isPriority(job))continue;
+        const start=cycleAt(job,cursor);
+        if(start!==null&&(start<best||(start===best&&!priority))) {
+          best=start;
+          priority=job;
+        }
+      }
+      return priority||next;
+    }
+    function finishClean(start) {
+      const end=start+cleanTime;
+      cleans.push({start,end,carriedOver:dayOf(dirtySince)<day});
+      cursor=end;
+      dirtySince=null;
+    }
+    // A carried-over clean is required before any new vegan cycle.
+    if(dirtySince!==null&&remainingCycles>0) {
+      const start=slot(cursor,cleanTime,stop,blocks);
+      if(start!==null&&pending.some(j=>j.run.kind==='vegan'&&cycleAt(j,start+cleanTime)!==null))finishClean(start);
+    }
+    while(pending.length&&remainingCycles>0) {
+      let job=null;
+      if(!nonveganToday&&dirtySince===null) {
+        job=nextCycle('vegan');
+      }
+      if(!job)job=nextCycle('nonvegan');
+      if(!job)break;
+      job.start=cycleAt(job,cursor);
+      job.end=job.start+pace;
+      cursor=job.end;
+      active=job.run;
+      if(job.run.kind==='nonvegan') {
+        nonveganToday=true;
+        if(cleanTime>0)dirtySince=job.start;
+      }
+      job.loads.forEach(d=>{
+        d.completed++;
+        if(d.completed===d.baskets)d.finish=job.end;
+      });
+      pending=pending.filter(j=>j!==job);
+      scheduled.push(job);
+      remainingCycles--;
+    }
+    const moreNonvegan=remainingCycles>0&&pending.some(j=>j.run.kind==='nonvegan');
+    const veganWaiting=pending.some(j=>j.run.kind==='vegan'&&j.ready<stop);
+    if(dirtySince!==null&&(!moreNonvegan||veganWaiting)) {
+      const start=slot(cursor,cleanTime,stop,blocks);
+      if(start!==null)finishClean(start);
+    }
+  }
+  return {cleans,scheduled,cleanOutstanding:dirtySince!==null};
+}
+
+const $=id=>document.getElementById(id);
+const seed=JSON.parse($('seed').textContent);
+const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const dateFmt=new Intl.DateTimeFormat('en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const clockFmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23',timeZone:'UTC'});
+const stamp=n=>n===null?'—':dateFmt.format(n)+' '+clockFmt.format(n);
+const clock=n=>n===null?'—':clockFmt.format(n);
+const fmt=n=>fmtNumber.format(n);
+const duration=seconds=> {const minutes=Math.round(seconds/60); return Math.floor(minutes/60)+'h '+minutes%60+'m';};
+$('perCycle').value=seed.timing.basketsPerCycle;
+$('pace').value=seed.timing.paceSeconds;
+let report=null, overrides=new Map(), lastPaste='';
+let shiftOverrides=new Map(), plannedBlocks=[], prioritySkus=[];
+function node(tag,txt) {
+  const el=document.createElement(tag);
+  if(txt!==undefined)el.textContent=txt;
+  return el;
+}
+function table(host,headers,rows) {
+  const t=node('table'), top=t.createTHead().insertRow();
+  headers.forEach(h=>{const th=node('th',h); th.scope='col'; top.append(th);});
+  const body=t.createTBody();
+  for(const values of rows) {
+    const tr=body.insertRow();
+    values.forEach(v=>{const td=tr.insertCell(); if(v instanceof Node)td.append(v); else td.textContent=v;});
+  }
+  host.replaceChildren(t);
+}
+function setting(label,id,value) {
+  const input=node('input'); input.type='number'; input.id=id; input.value=value; input.min=1; input.step=1;
+  input.setAttribute('aria-label',label);
+  return input;
+}
+const rates=$('rates');
+for(const size of sizes) {
+  const tr=rates.insertRow(), h=seed.stats[size];
+  const values=[size+' ml',setting(size+' ml bottles per dolav','cap'+size,h.dolav),setting(size+' ml bottles per basket','basket'+size,Math.round(h.ratio)),h.groups,h.dolav,h.ratio];
+  for(const v of values) {const td=tr.insertCell(); if(v instanceof Node)td.append(v); else td.textContent=v;}
+}
+for(const d of [1,2,3,4,5,6,0]) {
+  const label=node('label'); label.className='inline';
+  const box=node('input'); box.type='checkbox'; box.value=d; box.checked=d>=1&&d<=5;
+  label.append(box,dayNames[d]); $('days').append(label);
+}
+$('basis').textContent='SCADA from 25 May to 8 Dec 2026. For each size, matching product and quantity entries across adjacent successful feeder cycles were grouped as inferred dolavs. The bottle total is counted once per group and divided by the total basket rows in those groups. Defaults use matching groups of exactly eight basket rows as a proxy for full dolavs. Bottles per dolav is the median logged quantity in those groups. Bottles per basket uses the sum of those quantities divided by the total basket rows. SCADA has no unique dolav ID, so consecutive equal-quantity dolavs can be difficult to distinguish. Median reported high-pressure batch time was '+seed.timing.batchSeconds+' seconds from '+fmt(seed.timing.cycles)+' qualifying product cycles. The '+seed.timing.paceSeconds+'-second planning interval is the median of '+fmt(seed.timing.gaps)+' consecutive same-day product cycle gaps of 5–15 minutes. It includes normal basket exchange time. Enter stops and downtime separately.';
+function readSettings() {
+  const n=(id,min,max)=>{
+    const field=$(id), value=Number(field.value);
+    if(!field.value || !Number.isInteger(value) || value<min || value>max)throw Error((field.getAttribute('aria-label')||field.parentElement.firstChild.textContent.trim())+' must be a whole number from '+min+' to '+max+'.');
+    return value;
+  };
+  const days=[...$('days').querySelectorAll('input:checked')].map(x=>+x.value);
+  const shiftStart=timeValue($('shiftStart').value), shiftEnd=timeValue($('shiftEnd').value);
+  if(shiftStart===null || shiftEnd===null || shiftEnd<=shiftStart)throw Error('Enter a same-day HPP start and finish time.');
+  return {
+    cap:Object.fromEntries(sizes.map(size=>[size,n('cap'+size,1,100000)])),
+    basket:Object.fromEntries(sizes.map(size=>[size,n('basket'+size,1,100000)])),
+    lag:n('lag',0,1440), group:n('group',1,100), transferMode:$('transferMode').value,
+    order:$('order').value, days,shiftStart,shiftEnd,blocks:[...plannedBlocks],shifts:new Map(shiftOverrides),
+    perCycle:n('perCycle',1,5), pace:n('pace',1,7200),clean:n('clean',0,720),
+    loadMode:$('loadMode').value, mixWait:$('loadMode').value==='mixed'?n('mixWait',0,1440):0
+  };
+}
+function calculate(keepFilter=false,collapseImport=false,errorId='errors') {
+  const errorBox=$(errorId);
+  try {
+    const paste=$('paste').value;
+    const pendingOverrides=paste===lastPaste?overrides:new Map();
+    const {runs,notes,omitted,planDays}=readPlan(paste,pendingOverrides);
+    if(!runs.length&&!omitted.some(r=>r.missingBpm))throw Error((notes.length?notes.join(' ')+' ':'')+'No usable runs found. Copy from column A through P and include the weekday rows and dates.');
+    const cfg=readSettings();
+    const planSkus=new Set(runs.map(run=>run.sku));
+    cfg.prioritySkus=prioritySkus.filter(sku=>planSkus.has(sku));
+    runs.forEach(r=>{
+      const changes=pendingOverrides.get(r.row)||{};
+      r.priority=changes.priority||9999;
+      if(changes.kind)r.kind=changes.kind;
+    });
+    const expected=runs.reduce((n,r)=>n+Math.ceil(r.qty/cfg.cap[r.size])+Math.ceil(r.qty/cfg.basket[r.size]),0);
+    if(expected>60000)throw Error('The settings generate more than 60,000 dolav and basket entries. Review the capacities or paste a shorter period.');
+    const model=build(runs,cfg), plannedFrom=Math.min(...planDays,...runs.map(r=>r.day));
+    const monday=plannedFrom-((new Date(plannedFrom).getUTCDay()+6)%7)*DAY;
+    const baseTo=Math.max(monday+6*DAY,...planDays,...model.dolavs.map(d=>dayOf(d.arrival)));
+    if(baseTo-monday>62*DAY)throw Error('The dates span more than two months. Paste one weekly tab at a time.');
+    const timed=schedule(model,cfg);
+    const {dolavs,jobs}=model, {cleans,scheduled,cleanOutstanding}=timed;
+    const dates=[...planDays,...dolavs.map(d=>dayOf(d.arrival)),...scheduled.map(j=>dayOf(j.start)),...cleans.map(c=>dayOf(c.start))];
+    const from=Math.min(monday,...dates), to=Math.max(baseTo,...dates);
+    if(to-from>62*DAY)throw Error('The dates span more than two months. Paste one weekly tab at a time.');
+    const days=[];
+    for(let d=from;d<=to;d+=DAY)days.push(d);
+    if(cleanOutstanding)notes.push('A non-vegan clean still needs an available shift slot. The planner keeps vegan cycles separate until cleaning can be scheduled.');
+    report={runs,notes,omitted,cfg,dolavs,jobs,cleans,scheduled,cleanOutstanding,days};
+    if(paste!==lastPaste){runOrderDraft=null;previewWindow=previewCache=null;}
+    lastPaste=paste;
+    overrides=pendingOverrides;
+    prioritySkus=cfg.prioritySkus;
+    const selectedWeek=weekStart(Number($('timelineDate').value));
+    if(!keepFilter||selectedWeek<weekStart(from)||selectedWeek>weekStart(to))$('timelineDate').value=String(days[0]);
+    errorBox.textContent='';
+    errorBox.hidden=true;
+    $('results').hidden=false;
+    $('emptyState').hidden=true;
+    $('exportExcel').disabled=false;
+    $('planRange').hidden=false;
+    $('planRange').textContent=dateFmt.format(days[0])+' – '+dateFmt.format(days.at(-1));
+    if(collapseImport){pasteDraft=null;closePopup('importPlan');}
+    showVisuals();
+    saveWorkboard();
+    return true;
+  } catch(error) {
+    errorBox.textContent=error.message;
+    errorBox.hidden=false;
+    if(errorId==='errors')openPopup('importPlan');
+    return false;
+  }
+}
+$('sample').onclick=$('startSample').onclick=()=>{$('paste').value=seed.example; calculate(false,true);};
+$('build').onclick=()=>calculate(true,true);
+let pasteDraft=null, settingsDraft=null;
+$('openPaste').onclick=$('startPaste').onclick=()=>{
+  pasteDraft=$('paste').value;
+  $('errors').hidden=true;
+  openPopup('importPlan');
+};
+$('importPlan').onclose=()=>{
+  if(pasteDraft!==null)$('paste').value=pasteDraft;
+  pasteDraft=null;
+};
+$('openSettings').onclick=()=>{
+  const fields=[...$('settingsPanel').querySelectorAll('input, textarea'),$('transferMode'),$('loadMode')];
+  settingsDraft=fields.map(field=>({field,value:field.value,checked:field.checked}));
+  $('settingsError').hidden=true;
+  showDrawerBlocks();
+  openPopup('settingsPanel');
+};
+$('settingsPanel').onclose=()=>{
+  if(settingsDraft)for(const {field,value,checked} of settingsDraft) {
+    field.value=value;
+    if(field.type==='checkbox')field.checked=checked;
+  }
+  settingsDraft=null;
+};
+$('applySettings').onclick=()=>{
+  if(report) {
+    if(calculate(true,false,'settingsError')){settingsDraft=null;closePopup('settingsPanel');}
+    return;
+  }
+  const feedback=$('settingsError');
+  try {
+    readSettings();
+    feedback.hidden=true;
+    settingsDraft=null;
+    closePopup('settingsPanel');
+  } catch(error) {
+    feedback.textContent=error.message;
+    feedback.hidden=false;
+  }
+};
+
+function openPopup(id) {
+  const dialog=$(id);
+  if(!dialog.open)dialog.showModal();
+}
+function closePopup(id) {
+  const dialog=$(id);
+  if(dialog.open)dialog.close();
+}
+function setupPicker(button,title,choices,current,labelPrefix='') {
+  let picked=String(current);
+  let items=choices;
+  function refresh() {
+    const name=items.find(([value])=>String(value)===picked)?.[1]||title;
+    button.textContent=labelPrefix+name;
+    button.setAttribute('aria-label',title+': '+name);
+  }
+  Object.defineProperty(button,'value',{
+    get:()=>picked,
+    set:value=>{picked=String(value);refresh();}
+  });
+  button.setChoices=(list)=>{items=list;refresh();};
+  button.setAttribute('aria-haspopup','dialog');
+  button.onclick=()=>{
+    $('choiceTitle').textContent=title;
+    $('choiceList').replaceChildren(...items.map(([value,label,detail])=>{
+      const option=node('button');
+      option.type='button';
+      option.className='choice-option';
+      option.setAttribute('aria-pressed',String(String(value)===picked));
+      option.append(node('strong',label));
+      if(detail)option.append(node('span',detail));
+      option.onclick=()=>{
+        const changed=String(value)!==picked;
+        button.value=value;
+        closePopup('choiceModal');
+        if(changed)button.onchange?.();
+      };
+      return option;
+    }));
+    openPopup('choiceModal');
+  };
+  refresh();
+  return button;
+}
+const modes=[
+  ['manual','Workload only','See cycle demand as dolavs arrive.'],
+  ['fifo','Arrival order','Place cycles in each shift, with non-vegan runs last.'],
+  ['sku','Run by SKU','Start with the first ready SKU, stay on it while cycles are ready, then prefer a fully arrived SKU.'],
+  ['priority','My running order','Use the priorities set under Bottling Runs & Order.']
+];
+setupPicker($('quickOrder'),'Scheduling mode',modes,'manual');
+setupPicker($('arrivalInterval'),'Timeline interval',[[15,'15 min'],[30,'30 min'],[60,'60 min']],30,'Bin: ');
+setupPicker($('transferMode'),'Dolav release',[
+  ['each','Each dolav when ready'],['group','Groups within each run'],['run','End of bottling run']
+],'each');
+setupPicker($('loadMode'),'Cycle loading',[
+  ['mixed','Share spare baskets across vegan SKUs'],['run','Combine baskets within a plan row'],['dolav','Keep each dolav separate']
+],'mixed');
+for(const button of document.querySelectorAll('[data-close]'))button.onclick=()=>closePopup(button.dataset.close);
+for(const id of ['openPaste','openSettings','startPaste'])$(id).setAttribute('aria-haspopup','dialog');
+
+let shiftDraft=null;
+const weekStart=day=>day-((new Date(day).getUTCDay()+6)%7)*DAY;
+function showVisuals() {
+  const {cfg,days,dolavs,jobs,scheduled,cleans}=report;
+  const active=Number($('timelineDate').value)||days[0];
+  const first=weekStart(active);
+  const manual=cfg.order==='manual';
+  $('pageTitle').textContent='Weekly HPP workload & shift hours';
+  $('pageCaption').textContent='Select a day to inspect bottling flow, staging and cycle timing.';
+  $('chartNote').textContent=manual?'Workload is shown against net HPP time after planned stops.':'Scheduled cycles and cleaning are shown against net HPP time after planned stops.';
+  const data=days.map(day=>{
+    const capacity=machineMinutes(day,cfg)*60;
+    const count=dolavs.filter(d=>dayOf(d.arrival)===day).length;
+    const demand=jobs.filter(j=>dayOf(j.ready)===day).length*cfg.pace;
+    const placed=scheduled.filter(j=>dayOf(j.start)===day).length*cfg.pace;
+    const clean=cleans.filter(c=>dayOf(c.start)===day).reduce((n,c)=>n+(c.end-c.start)/1000,0);
+    return {day,count,capacity,hours:manual?demand:placed+clean};
+  });
+  const week=Array.from({length:7},(_,i)=>{
+    const day=first+i*DAY;
+    return data.find(d=>d.day===day)||{day,count:0,capacity:machineMinutes(day,cfg)*60,hours:0};
+  });
+  $('prevWeek').hidden=first<=weekStart(days[0]);
+  $('nextWeek').hidden=first>=weekStart(days.at(-1));
+  $('planRange').textContent=dateFmt.format(first)+' – '+dateFmt.format(first+6*DAY);
+  const completion=dolavCompletions(workboardPlan(null).scheduled);
+  $('weekChart').replaceChildren(...week.map(d=>{
+    const card=node('article');card.className='shift-day-card';
+    const button=node('button');button.className='week-day';
+    button.setAttribute('aria-pressed',String(d.day===active));
+    button.onclick=()=>{ $('timelineDate').value=String(d.day);$('dailyHoursError').hidden=$('breakError').hidden=true;showVisuals();saveWorkboard(); };
+    const bar=node('span');bar.className='week-bar';
+    const fill=node('span');fill.className='week-fill'+(d.hours>d.capacity?' over':'');
+    fill.style.width=(d.capacity?Math.min(100,100*d.hours/d.capacity):d.hours?100:0)+'%';
+    bar.setAttribute('aria-label',d.capacity?Math.round(100*d.hours/d.capacity)+'% of available shift':'No available shift time');
+    bar.append(fill);
+    const top=node('span');top.className='week-day-head';
+    top.append(node('strong',dateFmt.format(d.day)),node('span',d.count+' dolavs'));
+    const footer=node('span');footer.className='week-day-foot';
+    footer.append(node('span',duration(d.hours)),node('span',shiftFor(d.day,cfg)?duration(d.capacity):'Closed'));
+    button.append(top,bar,footer);
+    const carry=carryoverFor(d.day,dolavs,completion);
+    const hasCarryover=carry.incoming.length||carry.outgoing.length;
+    const summary=node('span',hasCarryover?carry.incoming.length+' in · '+carry.outgoing.length+' out':'No carryover');
+    summary.className='week-carryover'+(hasCarryover?'':' week-carryover-empty');
+    if(hasCarryover) {
+      summary.title='Dolav carryover: '+carry.incoming.length+' from earlier days, '+carry.outgoing.length+' still open at midnight'+(manual?' (arrival-order forecast)':'');
+      summary.setAttribute('aria-label',summary.title);
+    }
+    button.append(summary);
+    card.append(button);
+    if(shiftDraft)card.append(inlineShift(d.day,cfg));
+    return card;
+  }));
+  workboardCards(data);
+  $('dailyShift').replaceChildren(inlineShift(active,cfg,true));
+  showBlocks(active);
+  showTimeline(active,d=>d.arrival);
+  renderWorkbench(active);
+}
+function shiftFields(day,cfg,daily) {
+  const shift=shiftFor(day,cfg);
+  const date=dateFmt.format(day);
+  const fields=node('div');fields.className=daily?'shift-inputs shift-inputs-daily':'inline-shift shift-inputs';
+  const on=node('input');on.type='checkbox';on.checked=Boolean(shift);
+  on.setAttribute('aria-label','HPP open on '+date);
+  const openLabel=node('label');openLabel.className='inline';
+  const state=node('span',daily?'HPP Open':shift?'Open':'Closed');
+  openLabel.append(on,state);
+  const start=node('input'),end=node('input');start.type=end.type='time';
+  start.value=shortTime((shift?.start??cfg.shiftStart)*MIN);
+  end.value=shortTime((shift?.end??cfg.shiftEnd)*MIN);
+  start.disabled=end.disabled=!shift;
+  start.setAttribute('aria-label','HPP start on '+date);
+  end.setAttribute('aria-label','HPP finish on '+date);
+  const startLabel=node('label','Start'),endLabel=node('label','Finish');
+  startLabel.append(start);endLabel.append(end);
+  fields.append(openLabel,startLabel,endLabel);
+  return {fields,on,start,end,state};
+}
+function shiftValue(open,start,end,day,errorId) {
+  if(!open)return null;
+  const first=timeValue(start),last=timeValue(end);
+  if(first!==null&&last!==null&&first<last)return {start:first,end:last};
+  $(errorId).textContent='Enter a finish later than the start on '+dateFmt.format(day)+'.';
+  $(errorId).hidden=false;
+  return undefined;
+}
+function inlineShift(day,cfg,daily=false) {
+  const {fields,on,start,end,state}=shiftFields(day,cfg,daily);
+  if(!daily) {
+    const draft=shiftDraft.get(day)||{open:on.checked,start:start.value,end:end.value};
+    shiftDraft.set(day,draft);
+    on.checked=draft.open;start.value=draft.start;end.value=draft.end;
+    const update=()=>{start.disabled=end.disabled=!draft.open;state.textContent=draft.open?'Open':'Closed';};
+    update();
+    on.onchange=()=>{draft.open=on.checked;update();};
+    start.oninput=()=>draft.start=start.value;
+    end.oninput=()=>draft.end=end.value;
+    return fields;
+  }
+  [on,start,end].forEach((field,index)=>{
+    const id='dailyShift'+day+'-'+index;
+    field.id=id;
+    field.onchange=()=>{
+      const value=shiftValue(on.checked,start.value,end.value,day,'dailyHoursError');
+      if(value===undefined)return;
+      const before=shiftOverrides, draft=shiftDraft?.get(day);
+      shiftOverrides=new Map(before);
+      shiftOverrides.set(day,value);
+      shiftDraft?.delete(day);
+      if(calculate(true,false,'dailyHoursError'))$(id)?.focus();
+      else {
+        shiftOverrides=before;
+        if(draft)shiftDraft.set(day,draft);
+      }
+    };
+  });
+  return fields;
+}
+function toggleShiftEditor(on) {
+  shiftDraft=on?new Map():null;
+  $('editHours').setAttribute('aria-pressed',String(on));
+  $('applyHours').hidden=$('cancelHours').hidden=!on;
+  $('hoursError').hidden=true;
+  showVisuals();
+}
+$('editHours').onclick=()=>toggleShiftEditor(!shiftDraft);
+$('cancelHours').onclick=()=>toggleShiftEditor(false);
+$('applyHours').onclick=()=>{
+  const next=new Map(shiftOverrides);
+  for(const [day,draft] of shiftDraft) {
+    const shift=shiftValue(draft.open,draft.start,draft.end,day,'hoursError');
+    if(shift===undefined)return;
+    const previous=shiftFor(day,report.cfg);
+    if(Boolean(shift)!==Boolean(previous)||(shift&&(shift.start!==previous.start||shift.end!==previous.end)))next.set(day,shift);
+  }
+  const before=shiftOverrides;
+  shiftOverrides=next;
+  if(calculate(true,false,'hoursError')) {
+    $('dailyHoursError').hidden=true;
+    toggleShiftEditor(false);
+  }else shiftOverrides=before;
+};
+const blockLabel=type=>type==='clean'?'Clean':'Break';
+function showDrawerBlocks() {
+  $('drawerBlocks').replaceChildren(...(plannedBlocks.length?plannedBlocks.map(b=>{
+    const item=node('span',blockLabel(b.type)+' '+shiftLabel(b)+' · '+(b.day===null?'Daily':dateFmt.format(b.day)));
+    item.className='block-chip '+b.type;
+    return item;
+  }):[node('p','No planned breaks or cleans.')]));
+}
+function showBlocks(day) {
+  const active=plannedBlocks.filter(b=>b.day===null||b.day===day);
+  const shift=shiftFor(day,report.cfg);
+  const deducted=shift?shift.end-shift.start-machineMinutes(day,report.cfg):0;
+  const summary=$('breaksSummaryPill');
+  const status=active.length?deducted+'m deducted':'No stops today';
+  if(summary.textContent!==status)summary.textContent=status;
+  summary.dataset.deducted=String(deducted>0);
+  const chips=active.map(block=>{
+    const type=blockLabel(block.type), range=shiftLabel(block), scope=block.day===null?'Daily':'This day';
+    const chip=node('span');chip.className='break-stop-chip '+block.type;
+    const name=node('strong',type);name.className='break-stop-type';
+    const time=node('span',range);time.className='break-stop-time';
+    const meta=node('span',(block.end-block.start)+'m · '+scope);meta.className='break-stop-meta';
+    const remove=node('button','×');
+    remove.type='button';
+    remove.className='break-stop-remove';
+    remove.setAttribute('aria-label','Remove '+type+' '+range+' · '+scope);
+    remove.onclick=()=>{
+      const before=plannedBlocks;
+      plannedBlocks=before.filter(b=>b!==block);
+      if(calculate(true,false,'breakError'))$('addBlock').focus();
+      else plannedBlocks=before;
+    };
+    chip.append(name,time,meta,remove);
+    return chip;
+  });
+  if(!chips.length) {
+    const empty=node('p','No breaks or cleaning windows scheduled for this day.');
+    empty.className='break-empty muted';
+    chips.push(empty);
+  }
+  $('activeBlocks').replaceChildren(...chips);
+  showDrawerBlocks();
+}
+for(const [field,choices] of [
+  ['blockType',[['chooseBreak','break'],['chooseClean','clean']]],
+  ['blockScope',[['chooseThisDay','date'],['chooseDaily','daily']]]
+]) {
+  for(const [id,value] of choices)$(id).onclick=()=>{
+    $(field).value=value;
+    for(const [otherId,otherValue] of choices)$(otherId).setAttribute('aria-pressed',String(otherValue===value));
+  };
+}
+$('addBlock').onclick=()=>{
+  const day=$('blockScope').value==='daily'?null:Number($('timelineDate').value);
+  const type=$('blockType').value;
+  const start=timeValue($('blockStart').value),end=timeValue($('blockFinish').value);
+  const error=$('breakError');
+  if(start===null||end===null||start>=end) {
+    error.textContent='Enter a finish later than the start for this '+type.toLowerCase()+'.';
+    error.hidden=false;
+    return;
+  }
+  if(plannedBlocks.some(b=>b.day===day&&b.type===type&&b.start===start&&b.end===end)) {
+    error.textContent='This block is already in the plan.';
+    error.hidden=false;
+    return;
+  }
+  const before=plannedBlocks;
+  plannedBlocks=[...before,{day,type,start,end}];
+  if(!calculate(true,false,'breakError'))plannedBlocks=before;
+};
+for(const [id,step] of [['prevWeek',-1],['nextWeek',1]])$(id).onclick=()=>{
+  $('timelineDate').value=String(weekStart(Number($('timelineDate').value))+step*7*DAY);
+  showVisuals();
+};
+function showTimeline(day,eventTime) {
+  const {dolavs,runs,jobs}=report;
+  const planned=workboardPlan(day);
+  const preview=previewApplies(day);
+  const {cfg,scheduled,cleans}=preview?planned:report;
+  const end=day+DAY;
+  const manual=cfg.order==='manual';
+  const events=dolavs.filter(d=>dayOf(eventTime(d))===day);
+  const runsToday=runs.map(r=>({r,start:r.startAt,end:r.startAt+r.qty/r.bpm*MIN})).filter(r=>r.start<end&&r.end>day);
+  const cyclesToday=scheduled.filter(j=>dayOf(j.start)===day);
+  const cleansToday=cleans.filter(j=>dayOf(j.start)===day);
+  const demand=jobs.filter(j=>dayOf(j.ready)===day);
+  const shift=shiftFor(day,cfg);
+  const stops=shift?cfg.blocks.filter(b=>b.day===null||b.day===day)
+    .map(b=>({start:Math.max(shift.start,b.start),end:Math.min(shift.end,b.end),type:b.type}))
+    .filter(b=>b.end>b.start):[];
+  const overlap=new Map();
+  {
+    const lines=new Map();
+    for(const item of [...runsToday].sort((a,b)=>a.start-b.start)) {
+      const last=lines.get(item.r.line);
+      if(last && item.start<last.end-2*MIN) {
+        const label=item.r.line+' overlap at '+shortTime(item.start)+' (rows '+last.r.row+' & '+item.r.row+')';
+        overlap.set(last.r.row,label);
+        overlap.set(item.r.row,label);
+      }
+      if(!last||item.end>last.end)lines.set(item.r.line,item);
+    }
+    $('tryEarlier').textContent=previewWindow?'What-if: '+shiftLabel(previewWindow.shift)+(previewWindow.scope==='week'?' · Weekdays':''):'What-if hours';
+    $('tryEarlier').title=previewWindow&&!preview?'The active preview applies to '+previewWindow.dates.map(d=>dateFmt.format(d)).join(', '):'Preview another HPP shift';
+    boardChecks(events,overlap,cfg,preview,planned.cleanOutstanding);
+  }
+  const resolution=Number($('arrivalInterval').value)||30;
+  const eventStarts=events.map(d=>arrivalSlot(eventTime(d),resolution));
+  const startBounds=[...runsToday.map(r=>r.start),...eventStarts];
+  const endBounds=[...runsToday.map(r=>r.end),...eventStarts.map(t=>t+resolution*MIN)];
+  if(shift) {
+    startBounds.push(day+shift.start*MIN);
+    endBounds.push(day+shift.end*MIN);
+  }
+  if(manual && demand.length) {
+    startBounds.push(arrivalSlot(Math.min(...demand.map(j=>j.ready)),resolution));
+    endBounds.push(arrivalSlot(Math.max(...demand.map(j=>j.ready)),resolution)+resolution*MIN);
+  }
+  const hour=60*MIN;
+  const from=Math.max(day,Math.floor((startBounds.length?Math.min(...startBounds):day+8*hour)/hour)*hour);
+  const to=Math.min(end,Math.max(from+hour,Math.ceil((endBounds.length?Math.max(...endBounds):day+18*hour)/hour)*hour));
+  const pct=t=>(Math.max(from,Math.min(to,t))-from)*100/(to-from);
+  const grid=node('div');grid.className='timeline';grid.style.setProperty('--hour',100*hour/(to-from)+'%');
+  function lane(label,cls='') {
+    const row=node('div');row.className='timeline-grid '+cls;
+    const name=node('div',label);name.className='lane-label';
+    const track=node('div');track.className='lane-track';
+    row.append(name,track);grid.append(row);return track;
+  }
+  function bar(track,label,start,finish,cls,tooltip) {
+    const el=node('span',label);el.className='activity '+cls;el.title=tooltip;
+    el.style.left=pct(start)+'%';el.style.width=Math.max(.25,pct(finish)-pct(start))+'%';
+    track.append(el);
+  }
+  function bins(track,items,time,label,interval) {
+    const slots=new Map();
+    for(const item of items) {
+      const start=arrivalSlot(time(item),interval);
+      if(!slots.has(start))slots.set(start,[]);
+      slots.get(start).push(item);
+    }
+    for(const [start,group] of slots) {
+      const el=node('span',group.length);
+      el.className='load-marker';
+      el.style.left=pct(start)+'%';
+      el.style.width=(pct(start+interval*MIN)-pct(start))+'%';
+      el.title=intervalLabel(start,interval)+' · '+group.length+' · '+group.map(label).join(', ');
+      track.append(el);
+    }
+  }
+  const axis=lane('Time');axis.className+=' axis';
+  for(let t=from;t<to;t+=hour) {
+    const tick=node('span',shortTime(t));tick.className='tick';tick.style.left=pct(t)+'%';axis.append(tick);
+  }
+  {
+    const lineNames=[...new Set([...runsToday.map(({r})=>r.line),...events.map(d=>d.run.line)])].sort();
+    if(!lineNames.length)lane('Bottling','compact-lane').append(emptyLane('No runs or releases'));
+    for(const line of lineNames) {
+      const track=lane(line,runsToday.some(({r})=>r.line===line&&overlap.has(r.row))?'overlap-lane':'');
+      runsToday.filter(({r})=>r.line===line).forEach(({r,start,end})=>{
+        const issue=overlap.get(r.row);
+        bar(track,r.sku,start,end,issue||r.kind==='unknown'?'run-conflict':'',
+          r.sku+' · '+fmt(r.qty)+' bottles · '+clock(start)+'–'+clock(end)+(issue?' · '+issue:''));
+        if(issue) {
+          const badge=node('span','Overlap');badge.className='overlap-badge';badge.title=issue;
+          badge.style.left=pct(start)+'%';track.append(badge);
+        }
+      });
+      bins(track,events.filter(d=>d.run.line===line),eventTime,d=>dolavLabel(d,eventTime),resolution);
+    }
+  }
+  {
+    const queue=stagingQueue(dolavs,planned.scheduled,day,60);
+    const track=lane('Staging queue','queue-lane');
+    for(const item of queue.bins.filter(b=>b.end>from&&b.from<to&&b.waiting>0)) {
+      const mark=node('span',item.waiting);
+      mark.className='queue-mark'+(item.waiting===queue.peak?' peak':'');
+      mark.style.left=pct(item.from)+'%';
+      mark.style.width=(pct(item.end)-pct(item.from))+'%';
+      mark.style.height=12+18*item.waiting/queue.peak+'px';
+      mark.title=intervalLabel(item.from,60)+' · '+item.waiting+' waiting at the end of the hour';
+      track.append(mark);
+    }
+    if(!queue.peak)track.append(emptyLane('No queue'));
+    $('queueCaption').textContent=(preview?'Preview peak':report.cfg.order==='manual'?'Forecast peak (arrival order)':'Peak staging backlog')+
+      ': '+queue.peak+' waiting'+(queue.peak?' at '+clock(queue.peakAt):'')+'. Hourly bars show arrivals minus fully processed dolavs at the end of each hour.';
+    const work=lane('HPP hours','hpp-lane');
+    if(shift) {
+      bar(work,shiftLabel(shift),day+shift.start*MIN,day+shift.end*MIN,'shift','HPP open '+shiftLabel(shift));
+      stops.forEach(s=>bar(work,blockLabel(s.type),day+s.start*MIN,day+s.end*MIN,'planned-'+s.type,blockLabel(s.type)+' · '+shiftLabel(s)));
+    } else work.append(emptyLane('Closed'));
+    const hpp=lane(preview?'What-if schedule':manual?'Cycle demand':'HPP schedule','hpp-lane');
+    if(manual) {
+      if(demand.length)bins(hpp,demand,j=>j.ready,j=>skuLabel(j)+' ready '+clock(j.ready),resolution);
+      else hpp.append(emptyLane('No new cycle demand'));
+    } else {
+      for(const block of cycleBlocks(cyclesToday)) {
+        bar(hpp,block.label,block.start,block.end,block.cls,block.label+' · '+block.count+' cycle(s) · '+clock(block.start)+'–'+clock(block.end));
+      }
+      cleansToday.forEach(j=>bar(hpp,j.carriedOver?'Carry-over clean':'Clean',j.start,j.end,'clean',(j.carriedOver?'Carry-over non-vegan clean':'Non-vegan clean')+' · '+clock(j.start)+'–'+clock(j.end)));
+      if(!cyclesToday.length&&!cleansToday.length)hpp.append(emptyLane('No cycles scheduled'));
+    }
+  }
+  $('timelineTitle').textContent=dateFmt.format(day)+' · Daily flow & staging queue';
+  const facts=[
+    shift?shiftLabel(shift):'HPP closed',
+    fmt(events.length)+' arriving',
+    manual?fmt(demand.length)+' cycles available':fmt(cyclesToday.length)+(preview?' cycles in preview':' cycles scheduled')
+  ];
+  const completed=dolavCompletions(planned.scheduled);
+  const carry=carryoverFor(day,dolavs,completed);
+  const factsNodes=facts.map(value=>node('span',value));
+  if(carry.incoming.length||carry.outgoing.length) {
+    const carryBtn=node('button','Carryover: '+carry.incoming.length+' in · '+carry.outgoing.length+' out');
+    carryBtn.className='daily-carryover';carryBtn.setAttribute('aria-haspopup','dialog');
+    carryBtn.onclick=()=>showCarryover(day,carry,completed,preview);
+    factsNodes.push(carryBtn);
+  }
+  $('dayFacts').replaceChildren(...factsNodes);
+  const legend=[['bottling','Bottling runs & arrivals'],['staging','Staging queue'],['shift','HPP shift / vegan cycles'],['shared','Shared cycles / cycle demand'],['conflict','Overlap / claim check']];
+  $('timelineLegend').replaceChildren(...legend.map(([key,label])=>{
+    const item=node('span',label);item.className='legend-swatch '+key;return item;
+  }));
+  $('timeline').replaceChildren(grid);
+}
+function cycleBlocks(cycles) {
+  const blocks=[];
+  for(const job of cycles) {
+    const label=skuLabel(job), batch=batchLabel(job);
+    const cls='hpp'+(job.run.kind==='nonvegan'?' special':shared(job)?' mixed':'');
+    const last=blocks.at(-1);
+    if(last && last.end===job.start && last.label===label && last.batch===batch && last.cls===cls) {
+      last.end=job.end;
+      last.count++;
+    } else blocks.push({label,batch,cls,start:job.start,end:job.end,count:1});
+  }
+  return blocks;
+}
+function emptyLane(text) {
+  const el=node('span',text);el.className='closed-hours';return el;
+}
+function dolavLabel(d,time) {
+  return d.run.line+' · '+d.run.sku+' '+d.id+' at '+clock(time(d));
+}
+function shortTime(t) {
+  return clock(t).slice(0,5);
+}
+function intervalLabel(start,interval) {
+  return interval===1?shortTime(start):shortTime(start)+'–'+(dayOf(start+interval*MIN)!==dayOf(start)?'24:00':shortTime(start+interval*MIN));
+}
+function shiftLabel(shift) {
+  return shortTime(shift.start*MIN)+'–'+shortTime(shift.end*MIN);
+}
+$('timelineDate').onchange=showVisuals;
+$('arrivalInterval').onchange=showVisuals;
+
+
+let previewWindow=null, previewSource=null, baselineCache=null, previewCache=null;
+function previewApplies(day) {
+  return day!==null&&Boolean(previewWindow?.dates.includes(day));
+}
+function workboardPlan(day) {
+  if(report!==previewSource) {
+    previewSource=report;baselineCache=null;previewCache=null;
+  }
+  const preview=previewApplies(day);
+  if(!preview && report.cfg.order!=='manual')return report;
+  if(!preview && baselineCache)return baselineCache;
+  if(preview && previewCache)return previewCache;
+  const cfg={...report.cfg,order:report.cfg.order==='manual'?'fifo':report.cfg.order,shifts:new Map(report.cfg.shifts)};
+  if(preview)for(const date of previewWindow.dates)cfg.shifts.set(date,previewWindow.shift);
+  const plan={cfg,...schedule(build(report.runs,cfg),cfg)};
+  if(preview)previewCache=plan;
+  else baselineCache=plan;
+  return plan;
+}
+function dolavCompletions(scheduled) {
+  const completed=new Map();
+  for(const job of scheduled)for(const dolav of job.loads)if(dolav.finish!==null)completed.set(dolav.id,dolav.finish);
+  return completed;
+}
+function carryoverFor(day,dolavs,completed) {
+  const next=day+DAY, incoming=[], outgoing=[];
+  for(const dolav of dolavs) {
+    const finish=completed.get(dolav.id)??Infinity;
+    if(dolav.arrival<day&&finish>day)incoming.push(dolav);
+    if(dolav.arrival<next&&finish>next)outgoing.push(dolav);
+  }
+  return {incoming,outgoing};
+}
+function showCarryover(day,carry,completed,preview) {
+  $('carryoverTitle').textContent=dateFmt.format(day)+' · Dolav carryover';
+  $('carryoverBasis').textContent=(preview?'What-if hours preview. ':report.cfg.order==='manual'?'Arrival-order forecast. ':'Scheduled plan. ')+
+    carry.incoming.length+' carried in from earlier dates and '+carry.outgoing.length+' still open at midnight. A dolav stays open until all its baskets finish.';
+  const direction=new Map(carry.incoming.map(d=>[d,'Carried in']));
+  for(const d of carry.outgoing)direction.set(d,direction.has(d)?'Carried in & out':'Carried out');
+  table($('carryoverList'),['Carryover','Dolav','SKU','Batch','HPP arrival','Bottles in dolav','Forecast completion'],
+    [...direction].map(([d,label])=>[
+      label,d.id,d.run.sku,d.run.batch||'—',stamp(d.arrival),fmt(d.qty),
+      completed.has(d.id)?stamp(completed.get(d.id)):d.run.kind==='unknown'?'Check claim':'Awaiting a slot'
+    ]));
+  openPopup('carryoverModal');
+}
+function stagingQueue(dolavs,scheduled,day,interval,opening=day,closing=day+DAY) {
+  const completed=dolavCompletions(scheduled);
+  const changes=new Map();
+  let count=0;
+  function change(time,delta) {
+    if(time<opening)count+=delta;
+    else if(time<closing)changes.set(time,(changes.get(time)||0)+delta);
+  }
+  for(const d of dolavs) {
+    change(d.arrival,1);
+    if(completed.has(d.id))change(completed.get(d.id),-1);
+  }
+  const ordered=[...changes].sort((a,b)=>a[0]-b[0]);
+  const bins=[];
+  let peak=0,peakAt=opening,index=0;
+  for(let from=opening;from<closing;from+=interval*MIN) {
+    let at=from,end=Math.min(from+interval*MIN,closing);
+    const changed=(ordered[index]?.[0]??Infinity)<end;
+    if(ordered[index]?.[0]===from)count+=ordered[index++][1];
+    let max=count;
+    while(index<ordered.length && ordered[index][0]<end) {
+      const [time,delta]=ordered[index++];
+      count+=delta;
+      if(count>max){max=count;at=time;}
+    }
+    if(max>peak){peak=max;peakAt=at;}
+    bins.push({from,end,max,waiting:count,changed});
+  }
+  return {peak,peakAt,bins};
+}
+function workboardCards(data) {
+  const {cfg,dolavs,jobs}=report;
+  const peak=data.filter(d=>d.hours>0).sort((a,b)=>capacityPressure(b)-capacityPressure(a))[0];
+  const unknown=dolavs.filter(d=>d.run.kind==='unknown');
+  const pending=new Set(unknown.map(d=>d.run)).size;
+  function card(title,value,caption,alert=false) {
+    const el=node('div'); el.className='board-card'+(alert?' board-alert':'');
+    el.append(node('span',title),node('strong',value),node('small',caption));
+    return el;
+  }
+  const claims=card('Claims to check',fmt(unknown.length)+' dolavs',pending+' run'+(pending===1?'':'s')+' to confirm',pending>0);
+  if(pending) {
+    const button=node('button','Resolve');button.className='noprint';button.setAttribute('aria-haspopup','dialog');button.onclick=resolveClaims;claims.append(button);
+  }
+  $('workboardMetrics').replaceChildren(
+    card('Planned bottles',fmt(dolavs.reduce((sum,d)=>sum+d.qty,0)),fmt(dolavs.length)+' dolavs · '+fmt(dolavs.reduce((sum,d)=>sum+d.baskets,0))+' baskets'),
+    card('Estimated cycles',fmt(jobs.length),duration(jobs.length*cfg.pace)+' workload · '+jobs.filter(shared).length+' shared'),
+    card('Peak capacity day',peak?dateFmt.format(peak.day):'—',peak?duration(peak.hours)+' / '+(peak.capacity?duration(peak.capacity)+' ('+Math.round(capacityPressure(peak)*100)+'%)':'0h available'):'No HPP workload'),
+    claims
+  );
+  $('quickOrder').value=cfg.order;
+  const count=cfg.prioritySkus.length;
+  $('prioritySku').textContent=count===1?cfg.prioritySkus[0]:count?count+' selected':'None';
+  $('prioritySku').title=count?cfg.prioritySkus.join(', '):'Choose priority SKUs';
+  $('quickBasis').textContent=cfg.pace+' sec/cycle · '+cfg.perCycle+' baskets · '+cfg.lag+' min lag';
+}
+function capacityPressure(d) {
+  return d.capacity?d.hours/d.capacity:Infinity;
+}
+function resolveClaims() {
+  const unresolved=report.runs.filter(run=>run.kind==='unknown')
+    .sort((a,b)=>a.startAt-b.startAt||a.row-b.row);
+  const apply=$('applyClaims');
+  const picks=unresolved.map(run=>{
+    const picker=setupPicker(node('button'),'Claim for '+run.sku+' (row '+run.row+')',[
+      ['unknown','Check claim'],['vegan','Vegan'],['nonvegan','Non-vegan']
+    ],'unknown');
+    picker.className='picker-trigger';
+    return {run,picker};
+  });
+  const update=()=>{apply.disabled=!picks.some(({picker})=>picker.value!=='unknown');};
+  for(const {picker} of picks)picker.onchange=update;
+  update();
+  if(picks.length) {
+    table($('claimReview'),['Bottling day','Line','SKU','Batch','Bottles','Planning claim'],
+      picks.map(({run,picker})=>[dateFmt.format(run.day),run.line,run.sku,run.batch||'—',fmt(run.qty),picker]));
+  } else $('claimReview').replaceChildren(node('p','No claims to check.'));
+  $('claimError').hidden=true;
+  apply.onclick=()=>{
+    const selected=picks.filter(({picker})=>picker.value!=='unknown');
+    if(!selected.length)return;
+    const previous=overrides;
+    overrides=new Map(previous);
+    for(const {run,picker} of selected)overrides.set(run.row,{...overrides.get(run.row),kind:picker.value});
+    if(calculate(true,false,'claimError'))closePopup('claimsModal');
+    else overrides=previous;
+  };
+  openPopup('claimsModal');
+}
+function editMissingBpm(rows) {
+  const fields=rows.map(run=>{
+    const label=node('label',dateFmt.format(run.day)+' · '+run.line+' · '+run.sku+' · '+fmt(run.qty)+' bottles');
+    const input=node('input');input.type='number';input.min='0';input.step='any';input.placeholder='Target BPM';
+    label.append(input);
+    return {run,label,input};
+  });
+  const error=$('missingBpmError');
+  error.hidden=true;
+  $('missingBpmRows').replaceChildren(...fields.map(f=>f.label));
+  $('applyMissingBpm').onclick=()=>{
+    const filled=fields.filter(f=>f.input.value!==''||f.input.validity?.badInput);
+    if(!filled.length||filled.some(f=>!Number.isFinite(Number(f.input.value))||Number(f.input.value)<=0)) {
+      error.textContent='Enter a positive Target BPM for each run you want to include.';
+      error.hidden=false;
+      return;
+    }
+    const previous=overrides;
+    overrides=new Map(previous);
+    for(const {run,input} of filled)overrides.set(run.row,{...previous.get(run.row),bpm:Number(input.value)});
+    if(calculate(true,false,'missingBpmError'))closePopup('missingBpmModal');
+    else overrides=previous;
+  };
+  openPopup('missingBpmModal');
+}
+function boardChecks(events,overlap,cfg,preview,cleanOutstanding) {
+  const checks=[];
+  if(preview)checks.push(node('span','What-if preview · export uses saved hours'));
+  const action=(label,handler,tone='')=>{
+    const button=node('button',label);button.className=tone;button.onclick=handler;
+    if(handler===resolveClaims)button.setAttribute('aria-haspopup','dialog');
+    checks.push(button);
+  };
+  const unconfirmed=new Set(events.filter(d=>d.run.kind==='unknown').map(d=>d.run)).size;
+  const missingBpm=report.omitted.filter(r=>r.missingBpm);
+  if(missingBpm.length)action('Enter missing BPM · '+fmt(missingBpm.reduce((sum,r)=>sum+r.qty,0))+' bottles excluded',()=>editMissingBpm(missingBpm),'check-danger');
+  if(unconfirmed)action(unconfirmed+' unconfirmed run'+(unconfirmed===1?'':'s')+' · Resolve',resolveClaims,'check-danger');
+  if(overlap.size)action([...new Set(overlap.values())].join(' · '),()=>{
+    allDays=false;selectTab('runs',true);$('workbench').scrollIntoView({block:'nearest'});
+  },'check-danger');
+  if(cleanOutstanding)action('Non-vegan clean needs a shift slot',()=>$('editHours').onclick(),'check-danger');
+  action('Transfer lag: '+cfg.lag+' min',()=>$('openSettings').onclick());
+  const notes=report.notes.filter(n=>!n.includes('overlapping runs'));
+  if(notes.length)action(notes.length+' plan check'+(notes.length===1?'':'s'),()=>{
+    $('checksList').replaceChildren(...notes.map(note=>node('li',note)));
+    openPopup('checksModal');
+  });
+  $('boardChecks').replaceChildren(...checks);
+}
+function renderPacking(day) {
+  const {cfg,jobs}=report;
+  const all=allDays;
+  const ordered=[...jobs].sort((a,b)=>(a.start??a.ready)-(b.start??b.ready)||a.run.row-b.run.row);
+  const cards=ordered.map((j,i)=>({j,i})).filter(({j})=>all||dayOf(j.start??j.ready)===day);
+  $('packingCaption').textContent=(all?'All days':dateFmt.format(day))+' · '+cards.length+' cycles · '+cfg.perCycle+' basket slots per cycle';
+  $('packingCards').replaceChildren(...cards.map(({j,i})=>{
+    const card=node('article');card.className='packing-card';
+    const head=node('div');head.className='packing-head';
+    const ready=j.start===null?'Ready '+stamp(j.ready):'Start '+stamp(j.start);
+    const type=shared(j)?'Shared':({unknown:'Check claim',nonvegan:'Non-vegan',vegan:'Vegan'}[j.run.kind]);
+    const badge=node('span',type);badge.className='packing-status '+(shared(j)?'shared':j.run.kind);
+    head.append(node('span','C'+String(i+1).padStart(3,'0')+' · '+ready),badge);
+    const slots=node('div');slots.className='basket-slots';slots.style.setProperty('--baskets',cfg.perCycle);
+    for(let p=0;p<cfg.perCycle;p++) {
+      const d=j.loads[p];
+      const sku=d?.run.sku.split('-')[1]||d?.run.sku;
+      const slot=node('span',d?sku:'—');
+      slot.className=d?'basket-filled':'basket-empty';
+      if(d) {
+        const colors=['#F26522','#B8CBED','#B8DBBF','#E8BF86','#EABCCC'];
+        const index=[...new Set(j.loads.map(x=>x.run.sku))].indexOf(d.run.sku);
+        slot.style.background=colors[index%colors.length];
+      }
+      slot.title=d?d.run.sku+' · '+d.id+' · '+j.quantities[p]+' bottles':'Empty basket position';
+      slots.append(slot);
+    }
+    card.append(head,node('strong',skuLabel(j)),slots);
+    return card;
+  }));
+  if(!cards.length)$('packingCards').append(node('p','No cycles on this date.'));
+}
+$('quickOrder').onchange=()=>{
+  const previous=$('order').value;
+  $('order').value=$('quickOrder').value;
+  if(!calculate(true,false,'hoursError'))$('order').value=$('quickOrder').value=previous;
+};
+
+$('prioritySku').onclick=()=>{
+  const skus=[...new Set(report.runs.map(run=>run.sku))].sort();
+  const selected=new Set(prioritySkus);
+  const fields=skus.map(sku=>{
+    const input=node('input');
+    input.type='checkbox';input.checked=selected.has(sku);input.value=sku;
+    const label=node('label');label.className='inline priority-sku-choice';
+    label.append(input,sku);
+    return {input,label};
+  });
+  $('prioritySkuList').replaceChildren(...fields.map(field=>field.label));
+  $('prioritySkuError').hidden=true;
+  $('clearPrioritySkus').onclick=()=>fields.forEach(({input})=>{input.checked=false;});
+  $('applyPrioritySkus').onclick=()=>{
+    const previous=prioritySkus;
+    prioritySkus=fields.filter(({input})=>input.checked).map(({input})=>input.value);
+    if(calculate(true,false,'prioritySkuError'))closePopup('priorityModal');
+    else prioritySkus=previous;
+  };
+  openPopup('priorityModal');
+};
+
+let activeTab='packing', allDays=false, runOrderDraft=null;
+const panels={packing:'packingPanel',runs:'runsPanel',arrivals:'arrivalsPanel',intervals:'intervalPanel'};
+const tabButtons=[...document.querySelectorAll('[data-tab]')];
+function selectTab(tab,focus=false) {
+  activeTab=tab;
+  for(const button of tabButtons) {
+    const selected=button.dataset.tab===tab;
+    button.setAttribute('aria-selected',String(selected));
+    button.tabIndex=selected?0:-1;
+    $(panels[button.dataset.tab]).hidden=!selected;
+    if(selected&&focus)button.focus();
+  }
+  renderWorkbench(Number($('timelineDate').value));
+}
+tabButtons.forEach((button,i)=>{
+  button.onclick=()=>selectTab(button.dataset.tab);
+  button.onkeydown=event=>{
+    const idx={ArrowRight:(i+1)%tabButtons.length,ArrowLeft:(i+tabButtons.length-1)%tabButtons.length,Home:0,End:tabButtons.length-1}[event.key];
+    if(idx!==undefined){event.preventDefault();selectTab(tabButtons[idx].dataset.tab,true);}
+  };
+});
+$('scopeDays').onclick=()=>{allDays=!allDays;renderWorkbench(Number($('timelineDate').value));};
+let exportRows=null;
+function renderWorkbench(day) {
+  $('workbenchDate').textContent=allDays?'Showing all days':'Showing '+dateFmt.format(day);
+  $('scopeDays').textContent=allDays?'Show selected day':'Show all days';
+  $('scopeDays').setAttribute('aria-pressed',String(allDays));
+  exportRows=null;
+  switch(activeTab) {
+    case 'packing': renderPacking(day); break;
+    case 'runs': renderRuns(day); break;
+    case 'arrivals': renderArrivals(day); break;
+    case 'intervals': renderIntervals(day); break;
+  }
+  $('download').hidden=!exportRows;
+}
+function renderRuns(day) {
+  const claimLabels={vegan:'Vegan',nonvegan:'Non-vegan',unknown:'Check claim'};
+  const all=[...report.runs].sort((a,b)=>a.priority-b.priority||a.startAt-b.startAt||a.row-b.row);
+  const ranks=runOrderDraft?new Map(runOrderDraft.map((row,i)=>[row,i])):null;
+  if(ranks)all.sort((a,b)=>ranks.get(a.row)-ranks.get(b.row));
+  const visible=all.filter(r=>allDays||r.day===day);
+  const rows=visible.map((r,i)=>{
+    const actions=node('div');actions.className='order-actions';
+    for(const [direction,label] of [[-1,'↑'],[1,'↓']]) {
+      const move=node('button',label);
+      move.setAttribute('aria-label',(direction<0?'Move up: ':'Move down: ')+r.sku+' (row '+r.row+')');
+      move.disabled=!visible[i+direction];
+      move.onclick=()=>{
+        const next=all.map(w=>w.row);
+        const from=all.indexOf(r), to=all.indexOf(visible[i+direction]);
+        [next[from],next[to]]=[next[to],next[from]];
+        runOrderDraft=next;
+        renderWorkbench(day);
+      };
+      actions.append(move);
+    }
+    const claim=node('select');
+    claim.setAttribute('aria-label','Planning claim for '+r.sku+' (row '+r.row+')');
+    for(const [value,label] of Object.entries(claimLabels))claim.add(new Option(value==='vegan'&&!r.claim&&!overrides.get(r.row)?.kind?'Vegan (blank claim)':label,value));
+    claim.value=r.kind;
+    claim.onchange=()=>{
+      const previous=overrides.get(r.row);
+      overrides.set(r.row,{...previous,kind:claim.value});
+      if(!calculate(true,false,'orderError')) {
+        if(previous)overrides.set(r.row,previous);else overrides.delete(r.row);
+        claim.value=r.kind;
+      }
+    };
+    return [all.indexOf(r)+1,actions,dateFmt.format(r.day),r.line,r.sku,r.batch||'—',stamp(r.startAt),fmt(r.qty),claim];
+  });
+  table($('runsTable'),['Priority','Move','Day','Line','SKU','Batch','Bottling start','Bottles','Claim'],rows);
+  $('applyOrder').disabled=!all.length;
+}
+$('applyOrder').onclick=()=>{
+  const prior=overrides, mode=$('order').value;
+  overrides=new Map(prior);
+  (runOrderDraft||[...report.runs].sort((a,b)=>a.priority-b.priority||a.startAt-b.startAt||a.row-b.row).map(r=>r.row))
+    .forEach((row,i)=>overrides.set(row,{...overrides.get(row),priority:i+1}));
+  $('order').value='priority';
+  if(calculate(true,false,'orderError'))runOrderDraft=null;
+  else {overrides=prior;$('order').value=mode;}
+};
+function tableWithExport(host,filename,headers,rows) {
+  table($(host),headers,rows);
+  if(rows.length)exportRows={filename,headers,rows};
+  else $(host).append(node('p','No entries for this date.'));
+}
+function renderArrivals(day) {
+  const rows=report.dolavs.filter(d=>allDays||dayOf(d.arrival)===day).map(d=>[
+    stamp(d.arrival),stamp(d.release),d.run.line,d.run.sku,d.run.batch||'—',d.id,d.qty,d.baskets,d.part?'Part-filled':'Full',stamp(d.finish)
+  ]);
+  tableWithExport('arrivalsTable','HPP_arrivals',['HPP arrival','Bottling release','Line','SKU','Batch','Dolav','Bottles','Baskets','Fill','HPP finish'],rows);
+}
+function renderIntervals(day) {
+  const {dolavs,days}=report;
+  const interval=Number($('arrivalInterval').value);
+  const selected=allDays?days:[day];
+  const lines=[...new Set(dolavs.filter(d=>allDays||dayOf(d.arrival)===day).map(d=>d.run.line))].sort();
+  const rows=selected.flatMap(date=>{
+    const profile=stagingQueue(dolavs,workboardPlan(date).scheduled,date,interval);
+    const daily=dolavs.filter(d=>dayOf(d.arrival)===date);
+    const slots=new Map(arrivalIntervals(daily,interval));
+    // Include processing changes and carried-over stock, even in intervals with zero new arrivals.
+    return profile.bins.filter(b=>slots.has(b.from)||b.changed||(b.from===date&&b.waiting>0)).map(b=>{
+      const arrivals=slots.get(b.from)||[];
+      return [dateFmt.format(date),intervalLabel(b.from,interval),...lines.map(line=>arrivals.filter(d=>d.run.line===line).length),
+        arrivals.length,arrivals.reduce((t,d)=>t+d.qty,0),b.waiting];
+    });
+  });
+  tableWithExport('arrivalBreakdown','HPP_intervals',
+    ['Day','Interval',...lines,'Arrivals','Bottles','Cumulative Waiting'],rows);
+}
+$('download').onclick=()=>{
+  if(!exportRows)return;
+  const {filename,headers,rows}=exportRows;
+  const csv=value=>{
+    let text=String(value);
+    if(typeof value==='string'&&/^[=+\-@]/.test(text))text="'"+text;
+    return '"'+text.replace(/"/g,'""')+'"';
+  };
+  const content=[headers,...rows].map(r=>r.map(csv).join(',')).join('\r\n');
+  const link=node('a');
+  link.href=URL.createObjectURL(new Blob(['\uFEFF',content],{type:'text/csv;charset=utf-8'}));
+  link.download=filename+'.csv';link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+
+const operatorHeaders=['Operators','Lead Op','SKU','Claim','Batch','BBD','Units','Est. Dolavs','Cycles','Total Processing Time','Start Time','Forecast Complete','Stage Complete'];
+const hppHeaders=['Date','Day','Seq','Start Time','End Time','Product Code','Bottle Size (ml)','Qty Units','Est. Dolavs','Units / Cycle','Units / Hour','HPP Hours','Cycles Required','Batch Code','Supplier','Break (mins)','Notes','Status'];
+const excelDate=t=>t/DAY+25569;
+const dayTime=t=>t===null?'':(t-dayOf(t))/DAY;
+const cellDate=t=>({value:excelDate(t),style:2});
+const cellDateTime=t=>t===null?'':({value:excelDate(t),style:3});
+const cellTime=t=>t===null?'':({value:dayTime(t),style:4});
+const cellDuration=seconds=>({value:seconds/86400,style:5});
+const cellHeader=v=>({value:v,style:1});
+const claimText=r=>r.kind==='unknown'?'Check claim':r.kind==='nonvegan'?(r.claim&&r.claim!=='0'&&!/^vegan$/i.test(r.claim)?r.claim:'Non-vegan'):'Vegan';
+const batchValue=r=>/^\d{4}$/.test(r.batch)&&r.batch[0]!=='0'?Number(r.batch):r.batch;
+function planningRows({runs,dolavs,jobs,scheduled,cleans,cfg}) {
+  if(cfg.order==='manual')return runs.map(run=>{
+    const ds=dolavs.filter(d=>d.run===run);
+    const count=jobs.reduce((sum,j)=>sum+(j.parts.find(p=>p.run===run)?.share||0),0);
+    return {run,day:dayOf(ds[0].arrival),ready:ds[0].arrival,start:null,end:null,units:run.qty,dolavs:ds.length,count,seconds:count*cfg.pace};
+  }).sort((a,b)=>a.ready-b.ready||a.run.row-b.run.row);
+  const blocks=new Map();
+  for(const j of [...scheduled,...cleans].sort((a,b)=>a.start-b.start)) {
+    const day=dayOf(j.start);
+    if(!j.run) {
+      blocks.set('clean-'+j.start,{day,start:j.start,end:j.end,seconds:(j.end-j.start)/1000,count:0});
+      continue;
+    }
+    for(const part of j.parts) {
+      const key=day+'-'+part.run.row;
+      let block=blocks.get(key);
+      if(!block) {
+        block={run:part.run,day,start:j.start,end:j.start,units:0,dolavs:0,count:0,seconds:0,fragmented:false,shared:false};
+        blocks.set(key,block);
+      }
+      if(block.end!==j.start)block.fragmented=true;
+      block.shared||=shared(j);
+      block.end=j.end;
+      block.seconds+=part.share*cfg.pace;
+      block.units+=part.units;
+      block.count+=part.share;
+      block.dolavs+=[...part.dolavs].filter(d=>d.finish===j.end).length;
+    }
+  }
+  return [...blocks.values()];
+}
+function makeWorkbook(report) {
+  const {cfg,runs,dolavs,jobs,scheduled,cleans,days,notes}=report;
+  const manual=cfg.order==='manual';
+  const plan=planningRows(report);
+  const operator=[['','HPP — ONE-WEEK OPERATOR PLAN'],[]];
+  const legacy=[['','HPP Weekly Plan'],[]];
+  const overflow=[];
+  for(const date of days) {
+    const daily=plan.filter(p=>p.day===date);
+    const opRows=daily.filter(p=>p.run);
+    if(opRows.length>16)overflow.push([dateFmt.format(date)+' has '+opRows.length+' operator entries. The destination has 16 slots.']);
+    if(daily.length>8)overflow.push([dateFmt.format(date)+' has '+daily.length+' weekly HPP entries. The supplied Master has 8 slots.']);
+    if(opRows.length && ![1,2,3,4,5].includes(new Date(date).getUTCDay()))overflow.push([dateFmt.format(date)+' has operator entries. The production workbook’s HPP tab has weekday blocks only.']);
+    operator.push(['',cellHeader(dateFmt.format(date))],['',...operatorHeaders.map(cellHeader)]);
+    for(const p of opRows) {
+      const r=p.run;
+      operator.push(['','','',r.sku,claimText(r),batchValue(r),'',p.units,p.dolavs,roundShare(p.count),cellDuration(p.seconds),cellTime(p.start),cellTime(p.end),'']);
+    }
+    operator.push([]);
+    legacy.push(['',cellHeader(dateFmt.format(date))],['',...hppHeaders.map(cellHeader)]);
+    daily.forEach((p,i)=>{
+      const r=p.run;
+      const memo=r?r.line+' · bottling paste row '+r.row+(manual?' · first dolav '+stamp(p.ready):p.shared?' · shared cycles, see Cycle Loads':p.fragmented?' · interleaved cycles, see Cycle Detail':''):'Non-vegan clean';
+      legacy.push(['',cellDate(date),dayNames[new Date(date).getUTCDay()],i+1,cellTime(p.start),cellTime(p.end),r?.sku||'CLEANING CYCLE',r?.size||'',r?p.units:'',r?p.dolavs:'',r?cfg.basket[r.size]*cfg.perCycle:'',r?Math.round(cfg.basket[r.size]*cfg.perCycle*3600/cfg.pace):'',Math.round(p.seconds/3.6)/1000,roundShare(p.count),r?batchValue(r):'',r?'':'Internal','',memo,r?manual?'Workload': 'Forecast':'Clean']);
+    });
+    legacy.push([]);
+  }
+  const help=[
+    [cellHeader('Bottling to HPP · Excel transfer')],
+    ['Mode',manual?'Workload by first dolav arrival. HPP times are blank.':'Timed forecast. Cycles for the same source run are grouped by HPP day to fit the copy sheets. Times show first cycle start and last cycle finish. Cycle Detail shows any waits or interleaving.'],
+    ...(cfg.order==='sku'?[['Running order','Run by SKU. Ready cycles from the current SKU take priority. When switching, the planner prefers SKUs with all due loads ready. Shared cycles use one SKU.']]:[]),
+    ...(cfg.prioritySkus.length?[['Priority SKUs',cfg.prioritySkus.join(', ')+' · Given the next eligible cycle when ready.']]:[]),
+    ['Production HPP tab','For the matching day, paste values separately into D (SKU), F (Batch), H (Units) and L (Start Time) from Operator Plan. Fill staffing and completion in the production workbook. Keep clean blocks in the schedule and use your existing clean entry process.'],
+    ['Standalone HPP Weekly Plan','For the matching day, paste values separately into G (Product Code), I (Qty Units), O (Batch Code) and optionally R (Notes) from HPP Weekly Plan. Use C3 to set the destination week. Keep existing formula columns intact.'],
+    ['Timed rows with gaps', 'The Start Time column is the first cycle start. Shared cycles can give two SKUs the same start time. Use Cycle Detail for the machine sequence and Cycle Loads for each SKU’s allocation.'],
+    ['Calculated fields','The destination workbooks calculate their own dolav counts, cycles or times. Use the forecast values in this export to reference the settings and delivery timing used by the HTML planner.'],
+    ['Dolav counts','For a timed block, count shows dolavs completed in that block. Cycle shares and processing time are allocated by basket count. A mixed cycle appears once in Cycle Detail and is split by SKU, batch and run in Cycle Loads. Copy sheets remain one SKU per row.'],
+    ['Open workload','In timed mode, unscheduled product is listed separately on Open Workload. In workload mode, all runs are already shown on the copy sheets.'],
+    ['Transfer and cycle settings',cfg.lag+' min transfer · '+cfg.pace+' sec/cycle · '+cfg.perCycle+' baskets/cycle'+(cfg.loadMode==='mixed'?' · mix vegan tails within '+cfg.mixWait+' min on the same day':'')],
+    [],
+    ...overflow.map(r=>['Template space',...r]),
+    ...notes.map(n=>['Source check',n])
+  ];
+  const arrivals=[
+    ['Estimated HPP Arrival','Bottling Ready','Line','Product Code','Batch','Dolav','Fill','Bottles','Baskets','Claim','HPP Completion'].map(cellHeader),
+    ...dolavs.map(d=>[cellDateTime(d.arrival),cellDateTime(d.ready),d.run.line,d.run.sku,batchValue(d.run),d.id,d.part?'Part-filled':'Full',d.qty,d.baskets,claimText(d.run),cellDateTime(d.finish)])
+  ];
+  const ordered=[...jobs,...cleans].sort((a,b)=>(a.start??a.ready)-(b.start??b.ready));
+  const cycleRef=index=>'C'+String(index+1).padStart(3,'0');
+  const cycles=[
+    ['Cycle ID','Available From','HPP Start','HPP Finish','Product Code / Task','Batch','Dolavs','Baskets','Units','Status','Loading'].map(cellHeader),
+    ...ordered.map((j,i)=>[
+      cycleRef(i),cellDateTime(j.run?j.ready:null),cellDateTime(j.start),cellDateTime(j.end),j.run?skuLabel(j):'Non-vegan clean',
+      j.run?(shared(j)?batchLabel(j):batchValue(j.run)):'',j.loads?[...new Set(j.loads.map(d=>d.id))].join(', '):'',j.loads?.length||'',j.units??'',
+      j.run?j.start!==null?'Forecast':j.run.kind==='unknown'?'Check claim':manual?'Workload':'Open':'Clean',
+      j.run&&shared(j)?'Shared':''
+    ])
+  ];
+  const loads=[
+    ['Cycle ID','Product Code','Batch','Bottling Line','Dolavs','Baskets','Units','Cycle Share','Claim'].map(cellHeader),
+    ...ordered.flatMap((j,i)=>(j.parts||[]).map(p=>[
+      cycleRef(i),p.run.sku,batchValue(p.run),p.run.line,[...p.dolavs].map(d=>d.id).join(', '),p.baskets,p.units,roundShare(p.share),claimText(p.run)
+    ]))
+  ];
+  const open=[['Bottling Date','Line','Product Code','Batch','Units Still to Schedule','Cycle Share Still to Schedule','Status'].map(cellHeader)];
+  if(!manual)for(const r of runs) {
+    const pending=jobs.filter(j=>j.start===null).flatMap(j=>j.parts.filter(p=>p.run===r));
+    if(pending.length)open.push([cellDate(r.day),r.line,r.sku,batchValue(r),pending.reduce((n,p)=>n+p.units,0),roundShare(pending.reduce((n,p)=>n+p.share,0)),r.kind==='unknown'?'Check claim':'Outside planned schedule']);
+  }
+  const interval=Number($('arrivalInterval').value)||30;
+  const arrivalLines=[...new Set(dolavs.map(d=>d.run.line))].sort();
+  const arrivalSummary=[
+    ['Date','Interval Start','Interval End',...arrivalLines,'Total Dolavs','Bottles'].map(cellHeader),
+    ...arrivalIntervals(dolavs,interval).map(([start,items])=>[
+      cellDate(dayOf(start)),cellDateTime(start),cellDateTime(start+interval*MIN),
+      ...arrivalLines.map(line=>items.filter(d=>d.run.line===line).length),
+      items.length,items.reduce((sum,d)=>sum+d.qty,0)
+    ])
+  ];
+  const hours=[
+    ['Date','HPP Status','Start Time','Finish Time','Net HPP Time'].map(cellHeader),
+    ...days.map(date=>{
+      const shift=shiftFor(date,cfg);
+      return [cellDate(date),shift?'Open':'Closed',shift?cellTime(date+shift.start*MIN):'',
+        shift?cellTime(date+shift.end*MIN):'',cellDuration(machineMinutes(date,cfg)*60)];
+    })
+  ];
+  const settings=[
+    ['Bottle size (ml)','Bottles per dolav used','Bottles per basket used','SCADA sample groups','SCADA dolav median','SCADA bottles per basket'].map(cellHeader),
+    ...sizes.map(s=>[s,cfg.cap[s],cfg.basket[s],seed.stats[s].groups,seed.stats[s].dolav,seed.stats[s].ratio])
+  ];
+  return [
+    {name:'Start Here',rows:help,widths:[32,118]},
+    {name:'Operator Plan',rows:operator,widths:[3,13,13,19,16,12,13,13,13,10,24,16,19,17]},
+    {name:'HPP Weekly Plan',rows:legacy,widths:[3,15,11,7,14,14,21,17,12,12,14,14,12,14,14,13,14,45,14]},
+    {name:'Dolav Arrivals',rows:arrivals,widths:[25,24,12,18,12,14,14,12,11,14,24],filter:true},
+    {name:'Arrival Intervals',rows:arrivalSummary,widths:[16,25,25,...arrivalLines.map(()=>14),16,14],filter:true},
+    {name:'HPP Hours',rows:hours,widths:[18,16,17,17,18],filter:true},
+    {name:'Cycle Detail',rows:cycles,widths:[12,24,24,24,30,34,23,10,10,16,12],filter:true},
+    {name:'Cycle Loads',rows:loads,widths:[12,20,15,17,25,12,12,13,15],filter:true},
+    {name:'Open Workload',rows:open,widths:[18,11,18,12,24,24,24],filter:true},
+    {name:'SCADA Settings',rows:settings,widths:[18,25,25,22,23,25],filter:true}
+  ];
+}
+
+const xlsxEnc=new TextEncoder();
+const sheetNS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const relNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const typesNS='http://schemas.openxmlformats.org/package/2006/content-types';
+const packageNS='http://schemas.openxmlformats.org/package/2006/relationships';
+const xmlHeader='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+function xml(s) {
+  return String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function excelCol(index) {
+  let letters='';
+  for(let n=index+1;n>0;n=Math.floor((n-1)/26))letters=String.fromCharCode(65+(n-1)%26)+letters;
+  return letters;
+}
+function sheetXML({rows,widths,filter}) {
+  const last=excelCol(Math.max(...rows.map(r=>r.length),1)-1)+rows.length;
+  const columns=widths.map((width,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+width+'" customWidth="1"/>').join('');
+  const data=rows.map((row,i)=>{
+    const cells=row.map((item,j)=>{
+      const wrap=item!==null&&typeof item==='object';
+      const v=wrap?item.value:item;
+      if(v===null||v===undefined||v==='')return '';
+      const style=wrap?' s="'+item.style+'"':'';
+      const base='<c r="'+excelCol(j)+(i+1)+'"'+style;
+      return typeof v==='number'?base+'><v>'+v+'</v></c>':base+' t="inlineStr"><is><t xml:space="preserve">'+xml(v)+'</t></is></c>';
+    }).join('');
+    return '<row r="'+(i+1)+'">'+cells+'</row>';
+  }).join('');
+  const view=filter?'<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>':'';
+  return '<worksheet xmlns="'+sheetNS+'"><dimension ref="A1:'+last+'"/>'+view+'<cols>'+columns+'</cols><sheetData>'+data+'</sheetData>'+
+    (filter&&rows.length>1?'<autoFilter ref="A1:'+last+'"/>':'')+'</worksheet>';
+}
+function xlsxEntries(sheets) {
+  const relation=(id,type,target)=>'<Relationship Id="'+id+'" Type="'+relNS+'/'+type+'" Target="'+target+'"/>';
+  const override=(path,type)=>'<Override PartName="/'+path+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+type+'+xml"/>';
+  const styles='<styleSheet xmlns="'+sheetNS+'"><numFmts count="4">'+
+    '<numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy hh:mm:ss"/>'+
+    '<numFmt numFmtId="166" formatCode="hh:mm:ss"/><numFmt numFmtId="167" formatCode="[h]:mm:ss"/></numFmts>'+
+    '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF1A1613"/><sz val="11"/><name val="Calibri"/></font></fonts>'+
+    '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE0C4"/><bgColor indexed="64"/></patternFill></fill></fills>'+
+    '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'+
+    '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'+
+    '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'+
+    [164,165,166,167].map(i=>'<xf numFmtId="'+i+'" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>').join('')+
+    '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  const files={
+    '[Content_Types].xml':'<Types xmlns="'+typesNS+'"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+      override('xl/workbook.xml','sheet.main')+override('xl/styles.xml','styles')+sheets.map((_,i)=>override('xl/worksheets/sheet'+(i+1)+'.xml','worksheet')).join('')+'</Types>',
+    '_rels/.rels':'<Relationships xmlns="'+packageNS+'">'+relation('rId1','officeDocument','xl/workbook.xml')+'</Relationships>',
+    'xl/workbook.xml':'<workbook xmlns="'+sheetNS+'" xmlns:r="'+relNS+'"><bookViews><workbookView/></bookViews><sheets>'+
+      sheets.map((s,i)=>'<sheet name="'+xml(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join('')+'</sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<Relationships xmlns="'+packageNS+'">'+sheets.map((_,i)=>relation('rId'+(i+1),'worksheet','worksheets/sheet'+(i+1)+'.xml')).join('')+
+      relation('rId'+(sheets.length+1),'styles','styles.xml')+'</Relationships>',
+    'xl/styles.xml':styles
+  };
+  for(const [i,s] of sheets.entries())files['xl/worksheets/sheet'+(i+1)+'.xml']=sheetXML(s);
+  return Object.entries(files).map(([name,body])=>[xlsxEnc.encode(name),xlsxEnc.encode(xmlHeader+body)]);
+}
+const crcTable=Array.from({length:256},(_,n)=>{
+  for(let k=0;k<8;k++)n=(n&1)?(0xedb88320^(n>>>1)):(n>>>1);
+  return n>>>0;
+});
+function crc32(bytes) {
+  let crc=0xffffffff;
+  for(const b of bytes)crc=crcTable[(crc^b)&255]^(crc>>>8);
+  return (crc^0xffffffff)>>>0;
+}
+function zipWorkbook(files) {
+  const parts=[], central=[];
+  let offset=0, centralSize=0;
+  for(const [name,body] of files) {
+    const checksum=crc32(body);
+    const local=new Uint8Array(30); const l=new DataView(local.buffer);
+    l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(12,33,true);
+    l.setUint32(14,checksum,true);l.setUint32(18,body.length,true);l.setUint32(22,body.length,true);l.setUint16(26,name.length,true);
+    parts.push(local,name,body);
+    const dir=new Uint8Array(46);const d=new DataView(dir.buffer);
+    d.setUint32(0,0x02014b50,true);d.setUint16(4,20,true);d.setUint16(6,20,true);d.setUint16(14,33,true);
+    d.setUint32(16,checksum,true);d.setUint32(20,body.length,true);d.setUint32(24,body.length,true);d.setUint16(28,name.length,true);d.setUint32(42,offset,true);
+    central.push(dir,name);
+    offset+=local.length+name.length+body.length;
+    centralSize+=dir.length+name.length;
+  }
+  const trailer=new Uint8Array(22);const t=new DataView(trailer.buffer);
+  t.setUint32(0,0x06054b50,true);t.setUint16(8,files.length,true);t.setUint16(10,files.length,true);
+  t.setUint32(12,centralSize,true);t.setUint32(16,offset,true);
+  return [...parts,...central,trailer];
+}
+$('exportExcel').onclick=()=>{
+  const link=node('a');
+  const data=zipWorkbook(xlsxEntries(makeWorkbook(report)));
+  link.href=URL.createObjectURL(new Blob(data,{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  link.download='HPP_Plan_'+new Date(report.days[0]).toISOString().slice(0,10)+'.xlsx';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+};
+
+let whatIfDate=null, whatIfScope='day';
+function setWhatIfScope(scope) {
+  whatIfScope=scope;
+  $('whatIfDayScope').setAttribute('aria-pressed',String(scope==='day'));
+  $('whatIfWeekScope').setAttribute('aria-pressed',String(scope==='week'));
+}
+function whatIfShift() {
+  const start=timeValue($('whatIfOpen').value),end=timeValue($('whatIfClose').value);
+  return start!==null&&end!==null&&end>start?{start,end}:null;
+}
+function updateWhatIfDuration() {
+  const shift=whatIfShift();
+  const result=$('whatIfDuration');
+  $('whatIfApply').disabled=$('whatIfCommit').disabled=!shift;
+  if(!shift){result.textContent='Finish must be later than open.';return;}
+  const minutes=shift.end-shift.start,delta=minutes-510;
+  result.textContent=duration(minutes*60)+' shift · '+(delta===0?'same as 8h 30m baseline':(delta<0?'−':'+')+duration(Math.abs(delta)*60)+' vs 8h 30m baseline');
+}
+$('tryEarlier').onclick=()=>{
+  whatIfDate=Number($('timelineDate').value);
+  const tested=previewApplies(whatIfDate)?previewWindow.shift:null;
+  const shift=tested||shiftFor(whatIfDate,report.cfg)||{start:report.cfg.shiftStart,end:report.cfg.shiftEnd};
+  $('whatIfOpen').value=shortTime(shift.start*MIN);
+  $('whatIfClose').value=shortTime(shift.end*MIN);
+  $('whatIfDay').textContent=dateFmt.format(whatIfDate)+' · Weekday scope covers Monday to Friday of this week.';
+  setWhatIfScope(tested?previewWindow.scope:'day');
+  $('whatIfReset').disabled=!previewWindow;
+  $('whatIfError').hidden=true;
+  updateWhatIfDuration();
+  openPopup('whatIfModal');
+};
+$('whatIfDayScope').onclick=()=>setWhatIfScope('day');
+$('whatIfWeekScope').onclick=()=>setWhatIfScope('week');
+$('whatIfOpen').oninput=$('whatIfClose').oninput=updateWhatIfDuration;
+for(const [id,start,end] of [
+  ['testStart08','08:00',null],['testStart09','09:00',null],['testFinish1730',null,'17:30'],['testFinish16',null,'16:00'],['testExtended','08:00','21:00']
+])$(id).onclick=()=>{
+  if(start)$('whatIfOpen').value=start;
+  if(end)$('whatIfClose').value=end;
+  updateWhatIfDuration();
+};
+function readWhatIf() {
+  const shift=whatIfShift();
+  if(!shift)return null;
+  const monday=weekStart(whatIfDate);
+  const dates=whatIfScope==='week'?Array.from({length:5},(_,i)=>monday+i*DAY):[whatIfDate];
+  return {scope:whatIfScope,shift,dates};
+}
+$('whatIfReset').onclick=()=>{
+  previewWindow=previewCache=null;
+  closePopup('whatIfModal');showVisuals();
+};
+$('whatIfApply').onclick=()=>{
+  const next=readWhatIf();
+  if(!next)return;
+  previewWindow=next;previewCache=null;
+  closePopup('whatIfModal');showVisuals();
+};
+$('whatIfCommit').onclick=()=>{
+  const next=readWhatIf();
+  if(!next)return;
+  const before=shiftOverrides,preview=previewWindow,draft=shiftDraft&&new Map(shiftDraft);
+  shiftOverrides=new Map(before);
+  for(const date of next.dates){shiftOverrides.set(date,next.shift);shiftDraft?.delete(date);}
+  previewWindow=previewCache=null;
+  if(calculate(true,false,'whatIfError'))closePopup('whatIfModal');
+  else {shiftOverrides=before;previewWindow=preview;shiftDraft=draft;}
+};
+function switchView(sandbox) {
+  $('workboardView').hidden=$('workboardActions').hidden=sandbox;
+  $('sandboxView').hidden=!sandbox;
+  $('viewWorkboard').setAttribute('aria-pressed',String(!sandbox));
+  $('viewSandbox').setAttribute('aria-pressed',String(sandbox));
+  if(sandbox)renderSandbox();
+}
+$('viewWorkboard').onclick=()=>switchView(false);
+$('viewSandbox').onclick=()=>switchView(true);
+
+const simBasketsPerCycle=5;
+const simLines=['Line 3','Line 4','Line 5'];
+const simDefaultCap={60:4500,250:1400,420:850,750:550};
+const simDefaultBaskets={60:551,250:145,420:96,750:59};
+const simDefaultBpm=[{60:45,250:28,420:20,750:10},{60:45,250:28,420:20,750:10},{60:45,250:28,420:20,750:15}];
+const simRows=[],simSizeRows=new Map();
+let simDay=Date.UTC(2026,11,14),simZoom=1,simImported=null,simStops=[],simOutput=null;
+let importedCleanMinutes=0;
+function simInput(value,label,min,max,step=1) {
+  const input=node('input');input.type='number';input.value=String(value);input.min=min;input.max=max;input.step=step;
+  input.setAttribute('aria-label',label);
+  return input;
+}
+function appendCells(row,values) {
+  for(const value of values) {
+    const cell=row.insertCell();
+    if(value instanceof Node)cell.append(value);else cell.textContent=value;
+  }
+}
+for(const [lineIndex,line] of simLines.entries())for(const size of sizes) {
+  const caption=line+' '+size+' ml';
+  const qty=simInput(0,caption+' planned bottles',0,100000);
+  const bpm=simInput(simDefaultBpm[lineIndex][size],caption+' base BPM',0.1,3000,0.1);
+  const boost=simInput(0,caption+' speed percentage',-90,300,1);
+  const outputs=Array.from({length:4},()=>node('span','—'));
+  const row=$('sandboxRows').insertRow();
+  appendCells(row,[line,size+' ml',qty,bpm,boost,...outputs]);
+  simRows.push({line,size,qty,bpm,boost,outputs,kind:'vegan'});
+  for(const input of [qty,bpm,boost]) {
+    input.type='text';
+    input.inputMode=input===qty?'numeric':'decimal';
+    input.oninput=()=>{simImported=null;renderSandbox();};
+  }
+}
+for(const size of sizes) {
+  const cap=simInput(simDefaultCap[size],size+' ml maximum bottles per dolav',1,15000);
+  cap.type='text';cap.inputMode='numeric';cap.oninput=renderSandbox;
+  const input=simInput(simDefaultBaskets[size],size+' ml bottles per basket',1,10000);
+  const bottles=node('span','0'),cycles=node('span','0');
+  const limit=node('label',size+' ml');limit.append(cap);
+  $('sandboxDolavLimits').append(limit);
+  appendCells($('sandboxSizes').insertRow(),[size+' ml',input,bottles,cycles]);
+  simSizeRows.set(size,{cap,input,bottles,cycles});
+  input.oninput=renderSandbox;
+}
+function sandboxPreset(which) {
+  const baseline={'Line 3/420':12000,'Line 5/420':19000};
+  const presets={
+    baseline,
+    mixed:{'Line 3/420':12000,'Line 4/60':18000,'Line 5/250':12000,'Line 5/750':8000},
+    push:{'Line 3/420':14000,'Line 4/60':18000,'Line 5/250':12000,'Line 5/750':8000}
+  };
+  simImported=null;simStops=[];importedCleanMinutes=0;
+  for(const r of simRows) {
+    const lineIndex=simLines.indexOf(r.line);
+    r.qty.value=presets[which][r.line+'/'+r.size]||0;
+    r.bpm.value=simDefaultBpm[lineIndex][r.size];
+    r.boost.value=which==='push'?15:0;r.kind='vegan';
+  }
+  for(const [size,row] of simSizeRows){row.cap.value=simDefaultCap[size];row.input.value=simDefaultBaskets[size];}
+  for(const [id,value] of Object.entries({simPace:'7.3',simLoss:'20',simNet:'6',simStart:'07:00',simOpen:'11:00'}))$(id).value=value;
+  $('allSpeedError').hidden=true;
+  $('sandboxSource').textContent=which==='baseline'?'31,000-bottle 420 ml baseline':which==='mixed'?'50,000-bottle mixed preset':'Three-line push · 15% faster';
+  renderSandbox();
+}
+$('sandboxBaseline').onclick=$('preset31').onclick=()=>sandboxPreset('baseline');
+$('preset50').onclick=()=>sandboxPreset('mixed');
+$('presetPush').onclick=()=>sandboxPreset('push');
+$('sandboxClear').onclick=()=>{
+  simImported=null;
+  for(const row of simRows)row.qty.value=0;
+  renderSandbox();
+};
+function numberWithin(field,min,max) {
+  const text=String(field.value).trim();
+  const value=Number(text);
+  if(text===''||!Number.isFinite(value)||value<min||value>max)throw Error('Check '+(field.getAttribute('aria-label')||field.parentElement.firstChild.textContent.trim())+'.');
+  return value;
+}
+$('applyAllSpeed').onclick=()=>{
+  const error=$('allSpeedError');
+  try {
+    const boost=numberWithin($('simAllSpeed'),-90,300);
+    for(const row of simRows)row.boost.value=String(boost);
+    simImported=null;
+    error.hidden=true;
+    renderSandbox();
+  } catch {
+    error.textContent='Enter a speed change from −90% to 300%.';
+    error.hidden=false;
+  }
+};
+$('simAllSpeed').onkeydown=event=>{
+  if(event.key==='Enter'){event.preventDefault();$('applyAllSpeed').onclick();}
+};
+function forecastSandboxFinish(start,machineHours) {
+  if(machineHours===0)return start;
+  let finish=start+Math.round(machineHours*60)+importedCleanMinutes, coveredUntil=start;
+  for(const stop of [...simStops].sort((a,b)=>a.start-b.start)) {
+    const begins=Math.max(start,stop.start,coveredUntil);
+    if(begins>=finish)break;
+    if(stop.end>begins){finish+=stop.end-begins;coveredUntil=stop.end;}
+  }
+  return Math.min(1440,finish);
+}
+function readSandbox() {
+  const pace=numberWithin($('simPace'),0.1,120),loss=numberWithin($('simLoss'),0,100);
+  const machineHours=numberWithin($('simNet'),0,24);
+  const start=timeValue($('simStart').value),open=timeValue($('simOpen').value);
+  if(start===null||open===null)throw Error('Enter valid bottling and HPP start times.');
+  const close=forecastSandboxFinish(open,machineHours);
+  const capacities=Object.fromEntries([...simSizeRows].map(([size,row])=>[size,numberWithin(row.cap,1,15000)]));
+  if(Object.values(capacities).some(v=>!Number.isInteger(v)))throw Error('Use whole numbers for dolav capacity.');
+  const rows=simRows.map(r=>{
+    const qty=numberWithin(r.qty,0,100000),cap=capacities[r.size];
+    if(!Number.isInteger(qty))throw Error('Use whole numbers for planned bottles.');
+    const bpm=numberWithin(r.bpm,0.1,3000)*(1+numberWithin(r.boost,-90,300)/100);
+    return {...r,qty,cap,bpm,flow:qty/bpm};
+  });
+  const basket=Object.fromEntries([...simSizeRows].map(([size,r])=>[size,numberWithin(r.input,1,10000)]));
+  if(Object.values(basket).some(v=>!Number.isInteger(v)))throw Error('Bottles per basket must be a whole number.');
+  const total=rows.reduce((sum,r)=>sum+r.qty,0);
+  if(rows.reduce((sum,r)=>sum+Math.ceil(r.qty/r.cap)+Math.ceil(r.qty/basket[r.size]),0)>50000)throw Error('The scenario creates too many loads. Increase capacities or reduce volumes.');
+  return {rows,pace,loss,machineHours,start,open,close,basket,total};
+}
+function simulateSandbox(values) {
+  const {rows,pace,loss,machineHours,start,open,close,basket}=values;
+  const perCycle=simBasketsPerCycle;
+  const cursors=new Map(simLines.map(line=>[line,simDay+start*MIN]));
+  const adjustedPace=Math.round(pace*(1+loss/100)*60);
+  const maxCycles=Math.floor(machineHours*3600/adjustedPace);
+  const cfg={
+    cap:{},basket,perCycle,pace:adjustedPace,maxCycles,transferMode:simImported?.cfg.transferMode||'each',
+    lag:simImported?.cfg.lag||0,group:simImported?.cfg.group||1,loadMode:'run',
+    mixWait:simImported?.cfg.mixWait??30,clean:simImported?.cfg.clean??120,blocks:simStops,
+    order:'fifo',days:[],shifts:new Map([[simDay,close===open?null:{start:open,end:close}]])
+  };
+  const model={dolavs:[],jobs:[]},tails=[],runs=[];
+  function addSegment(segment,kind) {
+    model.dolavs.push(...segment.dolavs);
+    const last=segment.jobs.at(-1);
+    if(last&&last.loads.length<perCycle&&kind==='vegan')tails.push(segment.jobs.pop());
+    model.jobs.push(...segment.jobs);
+  }
+  for(const row of rows)if(row.qty>0) {
+    const originals=simImported?.runs.filter(r=>r.line===row.line&&r.size===row.size);
+    const simulated=originals?.length?originals:[{
+      row:runs.length+10000,line:row.line,size:row.size,sku:row.size+' ml',kind:row.kind,
+      qty:row.qty,bpm:row.bpm,startAt:cursors.get(row.line),day:simDay,priority:9999,batch:''
+    }];
+    for(const run of simulated) {
+      const segment=build([run],{...cfg,cap:{[row.size]:row.cap}});
+      addSegment(segment,run.kind);
+      runs.push(run);
+    }
+    cursors.set(row.line,cursors.get(row.line)+row.flow*MIN);
+  }
+  const packedTails=mixTails(tails,cfg);
+  model.jobs.push(...packedTails);
+  const timed=schedule(model,cfg);
+  return {...values,...model,...timed,cfg,runs,cursors,cyclesSaved:tails.length-packedTails.length};
+}
+function simCard(title,value,label) {
+  const card=node('div');card.className='board-card';
+  card.append(node('span',title),node('strong',value),node('small',label));
+  return card;
+}
+function renderSandbox() {
+  const error=$('sandboxError');
+  try {
+    const sim=simulateSandbox(readSandbox());
+    simOutput=sim;
+    const {rows,dolavs,jobs,pace,machineHours,cfg,cursors,basket,total,scheduled}=sim;
+    const raw=jobs.length*pace*60, operational=jobs.length*cfg.pace;
+    const available=machineHours*3600, pct=available?operational/available*100:(operational?Infinity:0);
+    const longest=[...cursors].sort((a,b)=>b[1]-a[1])[0];
+    const elapsed=clockAt=>(clockAt-simDay-sim.start*MIN)/3600000;
+    const longestHours=elapsed(longest[1]);
+    const combinedRate=simLines.reduce((sum,line)=>{
+      const hours=elapsed(cursors.get(line));
+      return sum+(hours?dolavs.filter(d=>d.run.line===line).length/hours:0);
+    },0);
+    const basketCount=dolavs.reduce((sum,d)=>sum+d.baskets,0);
+    $('sandboxKpis').replaceChildren(
+      simCard('Simulated bottles',fmt(total),fmt(dolavs.length)+' dolavs · '+fmt(basketCount)+' baskets'),
+      simCard('Required HPP cycles',fmt(jobs.length),duration(raw)+' raw · '+jobs.filter(shared).length+' shared · '+sim.cyclesSaved+' cycles saved'),
+      simCard('Total operational time',duration(operational),Number.isFinite(pct)?Math.round(pct)+'% of '+duration(available)+' machine time':'No machine time available'),
+      simCard('Combined dolav flow',combinedRate.toFixed(2)+'/hr','Longest run: '+longest[0]+' · '+duration(longestHours*3600))
+    );
+    for(const row of rows) {
+      const count=dolavs.filter(d=>d.run.line===row.line&&d.run.size===row.size).length;
+      [row.bpm.toFixed(1),fmt(count),(row.cap/row.bpm).toFixed(1)+' min',row.qty?duration(row.flow*60):'—']
+        .forEach((text,i)=>row.outputs[i].textContent=text);
+    }
+    for(const [size,display] of simSizeRows) {
+      display.bottles.textContent=fmt(rows.filter(r=>r.size===size).reduce((sum,r)=>sum+r.qty,0));
+      display.cycles.textContent=roundShare(jobs.reduce((sum,j)=>sum+j.parts.filter(p=>p.run.size===size).reduce((n,p)=>n+p.share,0),0)).toFixed(1);
+    }
+    $('sandboxLineCards').replaceChildren(...simLines.map(line=>{
+      const hours=elapsed(cursors.get(line));
+      const count=dolavs.filter(d=>d.run.line===line).length;
+      return simCard(line,fmt(rows.filter(r=>r.line===line).reduce((sum,r)=>sum+r.qty,0))+' bottles',
+        count+' dolavs · '+duration(hours*3600)+(hours?' · '+(count/hours).toFixed(2)+'/hr':''));
+    }));
+    const utilization=Number.isFinite(pct)?Math.round(pct)+'%':'No machine time';
+    const title=node('div');title.className='sim-capacity-heading';
+    const status=node('strong',utilization);status.className=pct>100?'sim-over-capacity':'';
+    title.append(node('strong','HPP Shift Capability'),status);
+    const gauge=node('div');gauge.className='week-bar sim-capacity-gauge';
+    gauge.setAttribute('role','progressbar');
+    gauge.setAttribute('aria-label','HPP shift capacity used');
+    gauge.setAttribute('aria-valuemin','0');
+    gauge.setAttribute('aria-valuemax','100');
+    gauge.setAttribute('aria-valuenow',String(Math.round(Math.min(100,pct))));
+    gauge.setAttribute('aria-valuetext',utilization+' · '+duration(operational)+' required / '+duration(available)+' available');
+    const fill=node('span');fill.className='week-fill'+(pct>100?' over':'');fill.style.width=Math.min(100,pct)+'%';gauge.append(fill);
+    $('sandboxCapability').replaceChildren(title,gauge,
+      node('p',duration(operational)+' required / '+duration(available)+' available'),
+      node('small','Max shift: ~'+fmt(cfg.maxCycles)+' cycles · '+(3600/cfg.pace).toFixed(1)+' cycles/hr'));
+    const waiting=dolavs.filter(d=>d.finish===null).length;
+    $('sandboxFlowNote').textContent=(sim.close===sim.open?'No HPP operational time. ':simImported?'Imported run timings and claims. ':'Scenario runs follow size order on each line. ')+
+      scheduled.length+' cycles scheduled · '+fmt(cfg.maxCycles)+'-cycle operating limit · '+waiting+' dolavs still open.';
+    drawSandboxTimeline(sim);
+    drawSandboxEvents(sim);
+    error.hidden=true;
+  } catch(e) {
+    simOutput=null;error.textContent=e.message;error.hidden=false;
+    for(const id of ['sandboxKpis','sandboxTimeline','sandboxEvents','sandboxCapability','sandboxLineCards'])$(id).replaceChildren();
+    $('sandboxFlowNote').textContent='Update the scenario inputs to see the forecast.';
+    $('sandboxPeak').textContent=$('sandboxEventNote').textContent='';
+    $('sandboxEventPeak').hidden=true;
+    $('sandboxEventDetail').textContent='';
+  }
+}
+$('sendSandbox').onclick=()=>{
+  const day=Number($('timelineDate').value);
+  const runs=report.runs.filter(r=>r.day===day&&simLines.includes(r.line));
+  simDay=day;
+  const shift=shiftFor(day,report.cfg);
+  simImported={runs,cfg:report.cfg};
+  simStops=report.cfg.blocks.filter(b=>b.day===null||b.day===day);
+  for(const row of simRows) {
+    const items=runs.filter(r=>r.line===row.line&&r.size===row.size);
+    const qty=items.reduce((sum,r)=>sum+r.qty,0);
+    row.qty.value=qty;row.boost.value=0;
+    row.bpm.value=qty?Number((qty/items.reduce((sum,r)=>sum+r.qty/r.bpm,0)).toFixed(3)):simDefaultBpm[simLines.indexOf(row.line)][row.size];
+    row.kind=items.some(r=>r.kind==='unknown')?'unknown':items.some(r=>r.kind==='nonvegan')?'nonvegan':'vegan';
+  }
+  for(const [size,row] of simSizeRows){row.cap.value=report.cfg.cap[size];row.input.value=report.cfg.basket[size];}
+  $('simStart').value=runs.length?shortTime(Math.min(...runs.map(r=>r.startAt))):'07:00';
+  $('simOpen').value=shortTime((shift?.start??report.cfg.shiftStart)*MIN);
+  $('simPace').value=Number((report.cfg.pace/60).toFixed(3));$('simLoss').value=0;
+  const cleanMinutes=workboardPlan(null).cleans.filter(c=>dayOf(c.start)===day)
+    .reduce((minutes,c)=>minutes+(c.end-c.start)/MIN,0);
+  const available=Math.max(0,machineMinutes(day,report.cfg)-cleanMinutes);
+  $('simNet').value=Number((available/60).toFixed(3));
+  importedCleanMinutes=cleanMinutes;
+  const excluded=report.runs.filter(r=>r.day===day&&!simLines.includes(r.line)).length;
+  $('sandboxSource').textContent='Copied from '+dateFmt.format(day)+(excluded?' · '+excluded+' run(s) outside Lines 3–5 omitted':'')+'. Sandbox edits stay separate.';
+  switchView(true);
+};
+for(const id of ['simPace','simLoss','simNet'])$(id).oninput=renderSandbox;
+$('simStart').onchange=()=>{simImported=null;renderSandbox();};
+$('simOpen').onchange=renderSandbox;
+function drawSandboxTimeline(sim) {
+  const day=simDay, hour=60*MIN;
+  const first=Math.floor(Math.min(sim.start,sim.open)/60)*60*MIN+day;
+  const last=Math.min(day+DAY,Math.ceil(Math.max(
+    sim.close*MIN,sim.start*MIN+hour,...sim.runs.map(r=>r.startAt-day+r.qty/r.bpm*MIN))/hour)*hour+day);
+  const pct=t=>100*(Math.min(last,Math.max(first,t))-first)/(last-first);
+  const timeline=node('div');timeline.className='timeline';timeline.style.setProperty('--hour',100*hour/(last-first)+'%');
+  function lane(label,extra='') {
+    const row=node('div');row.className='timeline-grid '+extra;
+    const name=node('div',label);name.className='lane-label';
+    const track=node('div');track.className='lane-track';
+    row.append(name,track);timeline.append(row);return track;
+  }
+  function bar(track,start,end,label,cls,tip) {
+    if(end<=start||end<=first||start>=last)return;
+    const item=node('span',label);item.className='activity '+cls;
+    item.style.left=pct(start)+'%';item.style.width=(pct(end)-pct(start))+'%';item.title=tip||label;
+    track.append(item);
+  }
+  const axis=lane('Time');axis.className+=' axis';
+  for(let t=first;t<last;t+=hour) {
+    const tick=node('span',shortTime(t));tick.className='tick';tick.style.left=pct(t)+'%';axis.append(tick);
+  }
+  for(const line of simLines) {
+    const track=lane(line);
+    const list=sim.runs.filter(r=>r.line===line);
+    if(!list.length)track.append(emptyLane('Idle'));
+    for(const r of list)bar(track,r.startAt,r.startAt+r.qty/r.bpm*MIN,r.sku+' · '+fmt(r.qty),'',
+      r.sku+' · '+fmt(r.qty)+' bottles · '+r.bpm.toFixed(1)+' BPM');
+    for(const d of sim.dolavs.filter(x=>x.run.line===line&&x.arrival>=first&&x.arrival<last)) {
+      const mark=node('span');mark.className='load-marker minute';
+      mark.style.left=pct(d.arrival)+'%';mark.style.width='3px';
+      mark.title=d.id+' · '+clock(d.arrival)+' · '+fmt(d.qty)+' bottles';track.append(mark);
+    }
+  }
+  const queue=stagingQueue(sim.dolavs,sim.scheduled,day,60,first,last);
+  const staging=lane('Staging Queue','queue-lane');
+  for(const b of queue.bins) {
+    if(!b.waiting)continue;
+    const mark=node('span',b.waiting);mark.className='queue-mark'+(b.waiting===queue.peak?' peak':'');
+    mark.style.left=pct(b.from)+'%';mark.style.width=(pct(b.end)-pct(b.from))+'%';
+    mark.style.height=12+18*b.waiting/Math.max(queue.peak,1)+'px';
+    mark.title=intervalLabel(b.from,60)+' · '+b.waiting+' waiting at the end of the hour';
+    staging.append(mark);
+  }
+  if(!queue.peak)staging.append(emptyLane('No queue'));
+  const hours=lane('HPP Hours','hpp-lane');
+  if(sim.close===sim.open)hours.append(emptyLane('Closed'));
+  else {
+    bar(hours,day+sim.open*MIN,day+sim.close*MIN,'HPP '+shortTime(simDay+sim.open*MIN)+'–'+(sim.close===1440?'24:00':shortTime(simDay+sim.close*MIN)),'shift');
+    for(const b of sim.cfg.blocks)bar(hours,day+Math.max(sim.open,b.start)*MIN,day+Math.min(sim.close,b.end)*MIN,
+      blockLabel(b.type),'planned-'+b.type);
+  }
+  const scheduleLane=lane('HPP Schedule','hpp-lane');
+  for(const b of cycleBlocks(sim.scheduled))bar(scheduleLane,b.start,b.end,b.label,b.cls,b.label+' · '+b.count+' cycles');
+  for(const c of sim.cleans)bar(scheduleLane,c.start,c.end,'Clean','clean');
+  if(!sim.scheduled.length)scheduleLane.append(emptyLane(sim.cfg.maxCycles?'No cycles scheduled':'No operational time for a full cycle'));
+  $('sandboxTimeline').replaceChildren(timeline);
+  $('sandboxPeak').textContent='Peak staging backlog: '+queue.peak+(queue.peak?' at '+clock(queue.peakAt):'')+
+    (sim.dolavs.some(d=>d.arrival>=day+DAY)?' · Some arrivals fall after midnight.':'');
+}
+function drawSandboxEvents(sim) {
+  const host=$('sandboxEvents'),detail=$('sandboxEventDetail');
+  const hint='Hover over a slot for arrival times and line counts.';
+  const interval=Number($('simInterval').value),start=simDay+sim.start*MIN;
+  const bins=Array.from({length:720/interval},()=>Object.fromEntries(simLines.map(line=>[line,0])));
+  let later=0;
+  for(const d of sim.dolavs) {
+    if(!simLines.includes(d.run.line))continue;
+    const index=Math.floor((d.arrival-start)/(interval*MIN));
+    if(index>=bins.length)later++;
+    else if(index>=0)bins[index][d.run.line]++;
+  }
+  const totals=bins.map(b=>Object.values(b).reduce((sum,value)=>sum+value,0));
+  const peak=Math.max(0,...totals),scale=Math.max(1,peak);
+  const axis=node('div');axis.className='sim-event-axis';axis.setAttribute('aria-hidden','true');
+  for(const [name,value] of [['max',peak],['mid',peak/2],['zero',0]]) {
+    const mark=node('span',fmt(value));mark.className='sim-axis-'+name;axis.append(mark);
+  }
+  const chart=node('div');chart.className='sim-event-chart';
+  // Leave room for clock ticks when the intervals are small and the chart is zoomed out.
+  const width=Math.max(Math.ceil(46/(60/interval)),Math.round(25*simZoom));
+  chart.style.gridTemplateColumns='repeat('+bins.length+',minmax('+width+'px,1fr))';
+  for(const [i,parts] of bins.entries()) {
+    const column=node('div');column.className='sim-event-col';
+    const count=totals[i],begin=start+i*interval*MIN,end=begin+interval*MIN;
+    const desc=shortTime(begin)+'–'+shortTime(end)+' · '+count+' total · '+simLines.map(line=>line+': '+parts[line]).join(' · ');
+    column.title=desc;
+    const inspect=()=>{detail.textContent=desc;};
+    const clear=()=>{detail.textContent=hint;};
+    column.onmouseenter=column.onfocus=inspect;
+    column.onmouseleave=column.onblur=clear;
+    const body=node('div');body.className='sim-event-bar-area';
+    if(count) {
+      column.tabIndex=0;
+      column.setAttribute('aria-label',desc);
+      const stack=node('div');stack.className='sim-event-stack';
+      stack.style.height=(count/scale*120)+'px';
+      for(const [idx,line] of simLines.entries())if(parts[line]) {
+        const block=node('span');block.className='sim-line-'+(idx+3);block.style.flexGrow=parts[line];stack.append(block);
+      }
+      body.append(node('span',count),stack);
+    }else {
+      const dot=node('span');dot.className='sim-event-dot';body.append(dot);
+    }
+    const tick=node('span',i*interval%60===0?shortTime(begin):'');tick.className='sim-event-tick';
+    column.append(body,tick);chart.append(column);
+  }
+  const scroll=host.scrollLeft;
+  host.replaceChildren(axis,chart);host.scrollLeft=scroll;
+  detail.textContent=hint;
+  $('simZoomLabel').textContent=Math.round(simZoom*100)+'%';
+  $('sandboxEventPeak').textContent='Peak: '+fmt(peak)+' / '+interval+'m';
+  $('sandboxEventPeak').hidden=false;
+  $('sandboxEventNote').textContent=interval+'-minute intervals from '+shortTime(start)+' · '+fmt(totals.reduce((sum,count)=>sum+count,0))+
+    ' arrivals in first 12h'+(later?' · '+fmt(later)+' later':'');
+}
+$('simInterval').onchange=()=>{if(simOutput)drawSandboxEvents(simOutput);};
+for(const [id,direction] of [['simZoomOut',-1],['simZoomIn',1]])$(id).onclick=()=>{
+  simZoom=Math.max(.75,Math.min(3,simZoom+direction*.25));
+  if(simOutput)drawSandboxEvents(simOutput);
+};
+sandboxPreset('baseline');
+
+const workboardStorageKey='ttc-unit12-hpp-workboard-v1';
+const settingsIds=['transferMode','group','lag','shiftStart','shiftEnd','perCycle','pace','clean','loadMode','mixWait',
+  ...sizes.flatMap(size=>['cap'+size,'basket'+size])];
+function saveWorkboard() {
+  try {
+    const settings=Object.fromEntries(settingsIds.map(id=>[id,$(id).value]));
+    localStorage.setItem(workboardStorageKey,JSON.stringify({
+      paste:lastPaste,settings,days:report.cfg.days,order:report.cfg.order,shifts:[...shiftOverrides],
+      blocks:plannedBlocks,claimsAndPriorities:[...overrides],prioritySkus:report.cfg.prioritySkus,selectedDay:$('timelineDate').value
+    }));
+  } catch { /* The browser can disable storage for local files. */ }
+}
+function restoreWorkboard() {
+  const weekdayFields=[...$('days').querySelectorAll('input')];
+  const previous={
+    settings:settingsIds.map(id=>[id,$(id).value]),days:weekdayFields.map(b=>b.checked),order:$('order').value,prioritySkus,
+    shifts:shiftOverrides,blocks:plannedBlocks,overrides,lastPaste,paste:$('paste').value,selectedDay:$('timelineDate').value
+  };
+  try {
+    const saved=JSON.parse(localStorage.getItem(workboardStorageKey));
+    if(typeof saved?.paste!=='string'||!saved.paste.trim())return false;
+    for(const id of settingsIds)if(saved.settings?.[id]!=null)$(id).value=saved.settings[id];
+    if(Array.isArray(saved.days))for(const b of weekdayFields)b.checked=saved.days.includes(+b.value);
+    if(['manual','fifo','sku','priority'].includes(saved.order))$('order').value=saved.order;
+    if(Array.isArray(saved.shifts))shiftOverrides=new Map(saved.shifts);
+    if(Array.isArray(saved.blocks))plannedBlocks=saved.blocks;
+    if(Array.isArray(saved.claimsAndPriorities))overrides=new Map(saved.claimsAndPriorities);
+    prioritySkus=Array.isArray(saved.prioritySkus)?[...new Set(saved.prioritySkus.filter(sku=>typeof sku==='string'))]:
+      typeof saved.prioritySku==='string'&&saved.prioritySku?[saved.prioritySku]:[];
+    $('timelineDate').value=saved.selectedDay||'';
+    $('paste').value=lastPaste=saved.paste;
+    if(calculate(true,true))return true;
+  } catch { /* Use the example if the saved data is unavailable. */ }
+  for(const [id,value] of previous.settings)$(id).value=value;
+  weekdayFields.forEach((b,i)=>{b.checked=previous.days[i];});
+  $('order').value=previous.order;
+  prioritySkus=previous.prioritySkus;
+  shiftOverrides=previous.shifts;
+  plannedBlocks=previous.blocks;
+  overrides=previous.overrides;
+  lastPaste=previous.lastPaste;
+  $('paste').value=previous.paste;
+  $('timelineDate').value=previous.selectedDay;
+  return false;
+}
+function startWorkboard() {
+  if(!restoreWorkboard())$('sample').onclick();
+}
+
+startWorkboard();
+
+</script>
+</html>

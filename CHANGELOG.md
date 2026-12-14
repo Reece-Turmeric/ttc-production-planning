@@ -1,0 +1,48 @@
+# Changelog
+
+## V0.4.2 — Bottling-to-HPP Workboard & Sandbox Integration (10 December 2026)
+
+Integrated the Bottling-to-HPP Planning Workboard and Hypothetical Sandbox directly into the TTC Operations Planning app (`HPP` page).
+
+### Added
+- **HPP Domain & Scheduling Engine (`src/domain/hpp.ts`)** — Dolav completion, basket packing (`mixed`, `run`, `dolav`), transfer release modes (`each`, `group`, `run`), transfer lag, sequencing (`manual`, `fifo`, `sku`, `priority`, `prioritySkus`), non-vegan clean scheduling/carryover, hourly staging queue, shared Bottling week bridge (`readHppSharedBottlingPlan()`), shared HPP sync (`buildSharedHppRuns()`), and Hypothetical Sandbox simulation (`simulateHppSandbox()`).
+- **Zero-Dependency Workbook & CSV Exporters (`src/domain/hppExport.ts`)** — Generates the 10-sheet `.xlsx` OpenXML workbook (`Start Here`, `Operator Plan`, `HPP Weekly Plan`, `Dolav Arrivals`, `Arrival Intervals`, `HPP Hours`, `Cycle Detail`, `Cycle Loads`, `Open Workload`, `SCADA Settings`) and formula-safe CSV exports.
+- **HPP Workboard, Sandbox & Accessible Dialogs (`src/modules/HppPlanner.tsx`, `src/modules/HppSandbox.tsx`, `src/modules/HppDialogs.tsx`)** — Weekly workload/shift cards, What-if hours preview, Breaks & Cleaning bar, multi-lane Daily Flow & Staging Queue timeline, 4-tab Operations Workbench (`Cycle & Basket Packing`, `Bottling Runs & Order`, `Dolav Arrivals`, `Arrivals by Interval`), Sandbox speed what-ifs + 12h stacked dolav chart, SCADA settings dialog, claim/BPM/priority SKU resolvers, Excel paste / 14 Dec sample loader, and **Sync HPP to week** bridge alongside shared-week Capacity, Handovers, and Opening carryover records.
+- **HPP Test Suite (`tests/hpp.test.ts`)** — Covers Excel paste parsing, shared Bottling bridging with closed-day actuals, sequencing/cleans/carryover, Sandbox simulation, shared week sync, and `.xlsx`/CSV export generation.
+
+## V0.4.1 — Consolidated Foundation (10 December 2026)
+
+Consolidated the primary Google AI Studio React + TypeScript codebase with ChatGPT V0.4.0 capabilities without overwriting existing Bottling, Supply Chain, or Configuration modules.
+
+### Added
+- **Workflow & Handovers workspace (`src/modules/Foundations.tsx`)** — Stage-by-stage navigation (`Production Requirements` → `Goods-In` → `Pre-prep` → `Prep` → `Bottling` → `HPP` → `Fulfilment`), shared `MaterialReview`, and advisory `Handovers` tables (`Bottling`, `HPP`, `Fulfilment`).
+- **Goods-In workspace (`src/modules/Foundations.tsx`)** — Dedicated RMSL dated stock snapshot intake, snapshot summary metrics, latest count detail table, and material requirement vs stock review shared with Pre-prep.
+- **Cross-department domain logic (`src/domain/operations.ts`)** — `parseStockSnapshotInput()`, `stockSnapshots()`, `materialReview()`, `handoverReview()`, `weekWorkloads()`, and `capacityReview()`.
+- **Daily Capacity & Handover integration (`src/modules/DepartmentPlanner.tsx`)** — Daily resource workload vs entered available/downtime hours on `Pre-prep`, `Prep`, `HPP`, and `Fulfilment`; upstream handover review on `HPP` and `Fulfilment`; `MaterialReview` and updated `Ingredient requirements (manual)` label on `Pre-prep`.
+- **Dashboard workflow links (`src/modules/Dashboard.tsx`)** — Operational workflow panel linking directly to `Workflow` and `Goods-In`.
+- **Automated Vitest test suite (`tests/*`)** — 5 test files (20 tests) covering calendar, operations/snapshots/handovers/capacity, supply chain/repository/WPV, bottling scheduling/breaks/changeovers/moves/overflow/day-closure/carryover, and configuration governance.
+- **Project documentation** — `README.md`, `ARCHITECTURE.md`, `DATA-SCHEMA.md`, `ROADMAP.md`, `CHANGELOG.md`, `KNOWN-ISSUES.md`, `TESTING.md`, `HANDOVER.md`.
+
+### Changed & Fixed
+- **Strict TypeScript (`tsconfig.json`)** — Enabled `"strict": true` and verified zero errors across `src` and `tests`.
+- **SKU-specific default precedence (`src/domain/configuration.ts`)** — Fixed `defaultsForRun()` to check the original run field (`r[key] == null`) rather than the mutated `result` object so SKU-specific validated overrides properly supersede resource-wide defaults.
+- **Non-form metadata preservation (`src/App.tsx`)** — `handleStoreRecord()` now merges onto the existing record (`{ ...old, ...raw }`) so non-form fields like `upstreamRunId`, `prepRunId`, and `actualRecord` are never stripped during edits.
+- **Dependency cleanup (`package.json`)** — Bumped version to `0.4.1`, removed unused AI/server dependencies (`@google/genai`, `express`, `dotenv`, `motion`, `lucide-react`, `tsx`), and added `vitest`.
+
+## Earlier Versions (Summary)
+- **V0.4.0** — ChatGPT reference implementation introducing Goods-In, Workflow, Capacity, Handovers, and unit tests.
+- **V0.3.2** — Remaining React department, Bottling settings, timeline, and operations modules.
+- **V0.3.1** — Supply Chain grid & Master Dashboard React migration.
+- **V0.3.0** — Initial React/TypeScript foundation and repository abstraction.
+- **V0.2.6** — Frozen single-file HTML reference prototype.
+
+## V0.4.3 update
+See [RELEASE-V0.4.3.md](RELEASE-V0.4.3.md) for current implementation, operating instructions, testing status and outstanding work. This update supersedes conflicting earlier descriptions.
+
+## V0.4.4
+See RELEASE-V0.4.4.md for daily capacity cards and Goods-In navigation changes.
+
+## V0.4.5
+- Added read-only Unleashed export staging and provisional mapping in Configuration.
+- Recorded source ownership, MRP, revision governance, controlled documents, department boundaries, interface standards and implementation backlog.
+- No live import, API or SharePoint integration; existing planning data unchanged.
