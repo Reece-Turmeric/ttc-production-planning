@@ -239,7 +239,7 @@ export function IngredientSheetImport({ db, week, onSave }: Props) {
           <details open={unleashed.materials.some((m) => !units[m.code] && !config.materials.some((c) => c.code === m.code) && unleashedUnit(m.description, m.group, m.code) === 'kg' && largeKg(unleashedBuilt?.lines ?? [], m.code))}>
             <summary>Check units ({unleashed.materials.filter((m) => activeGroups.includes(groupCode(m.group))).length} materials)</summary>
             <p>
-              The export has no unit column. Defaults: confirmed materials (e.g. 02-VITA-MIX → g), description says Gram → g, packaging → each, everything else → kg.
+              The export has no unit column. Defaults: confirmed materials (e.g. 03-HIM-SALT → g), description says Gram → g, packaging → each, everything else → kg.
               Changes are remembered in this browser for future imports.
             </p>
             <DataTable

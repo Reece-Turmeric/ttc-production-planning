@@ -2737,3 +2737,8 @@ main:has(.bot-compact) #pageActions button {
 .ingredient-import fieldset.group-picks input[type=checkbox] {width:auto;margin:0;}
 .import-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;align-items:start;}
 .import-pair > section {margin-top:0;}
+.workbook-import .workbook-parts {display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px 24px;margin:8px 0 12px;}
+.workbook-import .workbook-parts > div {border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#fff;}
+.workbook-import .workbook-parts label.inline {display:flex;align-items:center;gap:8px;}
+.workbook-import .workbook-parts input[type=checkbox] {width:auto;margin:0;}
+.workbook-import .workbook-parts label.inline {flex-direction:row;justify-content:flex-start;text-align:left;}

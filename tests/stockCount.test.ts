@@ -96,7 +96,7 @@ describe('stock count import', () => {
     week.materials = [req(week, 'X', 1, 'g', '2026-12-15')];
     expect(resolveStockUnit('X', { week }).unit).toBe('g');
     expect(resolveStockUnit('X', { week, saved: { X: 'kg' } })).toEqual({ unit: 'kg', source: 'Saved choice' });
-    expect(resolveStockUnit('02-VITA-MIX', {}).unit).toBe('g');
+    expect(resolveStockUnit('03-HIM-SALT', {}).unit).toBe('g');
     expect(stockFallbackUnit('05-LBL-T')).toBe('each');
     expect(stockFallbackUnit('00-COC-T')).toBe('kg');
   });

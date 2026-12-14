@@ -57,11 +57,13 @@ async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
   return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-/** Reads the files inside a zip archive (only the ones `want` accepts). */
-export async function readZip(
-  bytes: Uint8Array,
-  want: (name: string) => boolean = () => true,
-): Promise<Map<string, Uint8Array>> {
+export interface ZipArchive {
+  names: string[];
+  read(name: string): Promise<Uint8Array | undefined>;
+}
+
+/** Indexes a zip archive; files are only decompressed when read. */
+export function openZip(bytes: Uint8Array): ZipArchive {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 66000); i--) {
@@ -73,7 +75,7 @@ export async function readZip(
   if (eocd < 0) throw Error('Not an Excel (.xlsx) file. Older .xls files must be re-saved as .xlsx or CSV.');
   const count = view.getUint16(eocd + 10, true);
   let p = view.getUint32(eocd + 16, true);
-  const out = new Map<string, Uint8Array>();
+  const entries = new Map<string, { method: number; compSize: number; local: number }>();
   for (let n = 0; n < count; n++) {
     if (view.getUint32(p, true) !== 0x02014b50) throw Error('Damaged Excel file');
     const method = view.getUint16(p + 10, true);
@@ -84,14 +86,35 @@ export async function readZip(
     const local = view.getUint32(p + 42, true);
     const name = textDecoder.decode(bytes.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extraLen + commentLen;
+    entries.set(name, { method, compSize, local });
+  }
+  return {
+    names: [...entries.keys()],
+    async read(name) {
+      const e = entries.get(name);
+      if (!e) return undefined;
+      const lNameLen = view.getUint16(e.local + 26, true);
+      const lExtraLen = view.getUint16(e.local + 28, true);
+      const start = e.local + 30 + lNameLen + lExtraLen;
+      const raw = bytes.subarray(start, start + e.compSize);
+      if (e.method === 0) return raw.slice();
+      if (e.method === 8) return inflateRaw(raw);
+      throw Error('Unsupported compression in Excel file');
+    },
+  };
+}
+
+/** Reads the files inside a zip archive (only the ones `want` accepts). */
+export async function readZip(
+  bytes: Uint8Array,
+  want: (name: string) => boolean = () => true,
+): Promise<Map<string, Uint8Array>> {
+  const zip = openZip(bytes);
+  const out = new Map<string, Uint8Array>();
+  for (const name of zip.names) {
     if (!want(name)) continue;
-    const lNameLen = view.getUint16(local + 26, true);
-    const lExtraLen = view.getUint16(local + 28, true);
-    const start = local + 30 + lNameLen + lExtraLen;
-    const raw = bytes.subarray(start, start + compSize);
-    if (method === 0) out.set(name, raw.slice());
-    else if (method === 8) out.set(name, await inflateRaw(raw));
-    else throw Error('Unsupported compression in Excel file');
+    const data = await zip.read(name);
+    if (data) out.set(name, data);
   }
   return out;
 }
@@ -193,34 +216,48 @@ function parseSheetXml(xml: string, shared: string[], dateStyles: Set<number>): 
   return rows;
 }
 
-/** Reads every worksheet in an .xlsx/.xlsm workbook as a grid of text. */
-export async function readWorkbook(bytes: Uint8Array): Promise<SheetData[]> {
-  const files = await readZip(bytes, (n) => n.startsWith('xl/') && n.endsWith('.xml') || n.endsWith('.rels'));
-  const text = (n: string) => {
-    const b = files.get(n);
+/** Names of the worksheets in an .xlsx/.xlsm workbook, in tab order. */
+export async function workbookSheetNames(bytes: Uint8Array): Promise<string[]> {
+  const zip = openZip(bytes);
+  const wb = await zip.read('xl/workbook.xml');
+  if (!wb) throw Error('Not an Excel workbook');
+  return [...textDecoder.decode(wb).matchAll(/<(?:\w+:)?sheet\s[^>]*>/g)].map((m) => attr(m[0], 'name') ?? '');
+}
+
+/**
+ * Reads worksheets of an .xlsx/.xlsm workbook as grids of text.
+ * Pass `only` to read just some sheets (by name) — much faster on big workbooks.
+ */
+export async function readWorkbook(bytes: Uint8Array, only?: (sheetName: string) => boolean): Promise<SheetData[]> {
+  const zip = openZip(bytes);
+  const text = async (n: string) => {
+    const b = await zip.read(n);
     return b ? textDecoder.decode(b) : undefined;
   };
-  const workbook = text('xl/workbook.xml');
+  const workbook = await text('xl/workbook.xml');
   if (!workbook) throw Error('Not an Excel workbook');
   const shared: string[] = [];
-  const sst = text('xl/sharedStrings.xml');
+  const sst = await text('xl/sharedStrings.xml');
   if (sst) for (const m of sst.matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)) shared.push(textOf(m[1]).trim());
-  const dateStyles = dateStyleIndexes(text('xl/styles.xml'));
+  const dateStyles = dateStyleIndexes(await text('xl/styles.xml'));
   const rels = new Map<string, string>();
-  for (const m of (text('xl/_rels/workbook.xml.rels') ?? '').matchAll(/<Relationship\s[^>]*>/g)) {
+  for (const m of ((await text('xl/_rels/workbook.xml.rels')) ?? '').matchAll(/<Relationship\s[^>]*>/g)) {
     const id = attr(m[0], 'Id');
     const target = attr(m[0], 'Target');
     if (id && target) rels.set(id, target.startsWith('/') ? target.slice(1) : `xl/${target.replace(/^\.\//, '')}`);
   }
   const sheets: SheetData[] = [];
+  let n = 0;
   for (const m of workbook.matchAll(/<(?:\w+:)?sheet\s[^>]*>/g)) {
-    const name = attr(m[0], 'name') ?? `Sheet ${sheets.length + 1}`;
+    n++;
+    const name = attr(m[0], 'name') ?? `Sheet ${n}`;
+    if (only && !only(name)) continue;
     const rid = attr(m[0], 'r:id') ?? attr(m[0], 'id');
     const path = rid ? rels.get(rid) : undefined;
-    const xml = path ? text(path) : undefined;
+    const xml = path ? await text(path) : undefined;
     if (xml) sheets.push({ name, rows: parseSheetXml(xml, shared, dateStyles) });
   }
-  if (!sheets.length) throw Error('No worksheets found in this file');
+  if (!sheets.length) throw Error(only ? 'None of the expected sheets were found in this workbook' : 'No worksheets found in this file');
   return sheets;
 }
 
@@ -546,7 +583,7 @@ function unleashedDate(r: string[], c: UnleashedColumns): string | null {
  * Add a code here when the planner confirms its Unleashed unit.
  */
 export const KNOWN_UNLEASHED_UNITS: Record<string, string> = {
-  '02-VITA-MIX': 'g', // confirmed 14/12/2026
+  '03-HIM-SALT': 'g', // confirmed 14/12/2026 (no base unit set in Unleashed)
 };
 
 export function unleashedUnit(description: string, group: string, code?: string): string {

@@ -101,6 +101,7 @@ describe('ingredient sheet import', () => {
     expect(unleashedUnit('Blue Spirulina Powder - Grams', '03 Raw Material Ingredients')).toBe('g');
     expect(unleashedUnit('3-Start White 38mm Cap', '04 Raw Material Primary Packaging Food Contact')).toBe('each');
     expect(unleashedUnit('Ginger Root', '03 Raw Material Ingredients')).toBe('kg');
-    expect(unleashedUnit('Ascorbic Acid + Vitamin D3 + Vitamin E + Sunflower Lecithin + Watermelon Juice', '02 Pre-HPP Semi-Finished Product/WIP', '02-VITA-MIX')).toBe('g');
+    expect(unleashedUnit('Ascorbic Acid + Vitamin D3 + Vitamin E + Sunflower Lecithin + Watermelon Juice', '02 Pre-HPP Semi-Finished Product/WIP', '02-VITA-MIX')).toBe('kg');
+    expect(unleashedUnit('Himalayan Pink Sea Salt', '03 Raw Material Ingredients', '03-HIM-SALT')).toBe('g');
   });
 });

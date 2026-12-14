@@ -1,7 +1,7 @@
 import type { PlanningWeek, PlanningDatabase } from './types';
 export const activities = ['Deboxing','Frozen removal','Root washing','Defrosting'] as const;
 export type Activity = typeof activities[number];
-export interface Material { code:string; description:string; unit:string; category:string; route:{activity:Activity; leadDays:number; rate:number|null}[] }
+export interface Material { code:string; description:string; unit:string; category:string; route:{activity:Activity; leadDays:number; rate:number|null}[]; minStock?:number|null; moq?:number|null; leadTimeDays?:number|null }
 export interface Recipe { sku:string; stage:'Cutting'|'Press'|'Bottling'; basis:number; lines:{code:string; quantity:number}[] }
 export interface Delivery { id:string; date:string; supplier:string; reference:string; code:string; quantity:number; unit:string; status:'Expected'|'Received'|'Delayed'|'Cancelled'; notes:string }
 export interface PrepTask { id:string; date:string; code:string; activity:Activity; quantity:number; unit:string; actual:number; hours:number|null; source?:string; notes:string }

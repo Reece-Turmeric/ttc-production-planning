@@ -724,7 +724,7 @@ export default function App() {
 
             {page === 'Goods-In' ? (
               <>
-              <GoodsMaterials key={activeWeek.id} db={db} week={activeWeek} onSave={commitWeek}/>
+              <GoodsMaterials key={activeWeek.id} db={db} week={activeWeek} onSave={commitWeek} onSaveDb={persistDatabase}/>
               <GoodsIn
                 week={activeWeek}
                 onSaveSnapshot={handleSaveSnapshot}
